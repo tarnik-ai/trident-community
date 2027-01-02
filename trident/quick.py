@@ -23,7 +23,9 @@ from quick_v3.scripts.workloads import TASKS as WORKLOADS
 
 TASKS = ('all', *WORKLOADS)
 # Protocol identifier, not proof of an authentic run.
-FINGERPRINT = 'fa2cf978fa3bb88ffc2b87b2aeaa2e40d33c6a02f0bbc0a3cd9bda6f2701dd23'
+FINGERPRINT = 'f9ff047ef842d89d735b2a56e8d14c21326682122bbe3ac11ca3c2ad30e50961'
+# The r10 timing filter changes reports only. Keep the same checkpoint identity for identical requests.
+CHECKPOINT_FINGERPRINT = 'fa2cf978fa3bb88ffc2b87b2aeaa2e40d33c6a02f0bbc0a3cd9bda6f2701dd23'
 
 
 def _address(value):
@@ -213,11 +215,17 @@ def speed(data, *, panel, cache_field=None, resume=None, session=None):
     # Keep addresses, credentials and hardware paths out of the checkpoint.
     stable = {k: extra['metadata'][k] for k in ('engine_version', 'kv', 'spec', 'gpu_count', 'parallel',
               'draft_tokens', 'drafter', *probe.BUILD_FIELDS, *probe.WEIGHT_FIELDS) if k in extra['metadata']}
-    identity = [CLIENT_REVISION, FINGERPRINT, args.url, options, stable, cache_field, bool(data.get('minimal_telemetry'))]
+    identity = [CLIENT_REVISION, CHECKPOINT_FINGERPRINT, args.url, options, stable, cache_field,
+                bool(data.get('minimal_telemetry'))]
+
+    def fingerprint(values):
+        return hashlib.sha256(json.dumps(values, sort_keys=True, default=str).encode()).hexdigest()
+
+    local_signature = signature = fingerprint(identity)
     if session:
         fixed = {k: v for k, v in session.meta.items() if k not in probe.OBSERVATIONS} if session.meta else session.meta
-        identity.extend((session.origin, session.web, session.plan, session.review, fixed, data['message_policy']))
-    signature = hashlib.sha256(json.dumps(identity, sort_keys=True, default=str).encode()).hexdigest()
+        web = session.web if data['mode'] == 'full' else None
+        signature = fingerprint(identity + [session.origin, web, session.plan, session.review, fixed, data.get('message_policy')])
     saved = []
     if resume:
         if not re.fullmatch('[a-f0-9]{32}', resume):
@@ -236,7 +244,9 @@ def speed(data, *, panel, cache_field=None, resume=None, session=None):
         args._resuming = True
         for rows in saved:
             for sample in rows:
-                panel.sample(sample.get('tg') if sample.get('timing_complete') is not False else None)
+                if performance.timing_metadata(sample, sample.get('generated')).get('timing_complete') is False:
+                    sample.update(timing_complete=False, tg=None)
+                panel.sample(sample.get('tg'))
         panel.restore(state.get('clock'))
     folder.mkdir(parents=True, mode=0o700)
     log = folder / 'run.log'
@@ -251,7 +261,12 @@ def speed(data, *, panel, cache_field=None, resume=None, session=None):
     probe.save(folder / 'checkpoint.json', dict(signature=signature, pairs=saved, clock=panel.checkpoint()))
 
     def checkpoint(rows):
+        nonlocal session, signature
         pairs = [r['speed'] for r in result['runs']] + [rows]
+        if session and not session.run:
+            # A lost ticket makes this and subsequent pairs local only.
+            session, signature = None, local_signature
+            (folder / 'session.json').unlink(missing_ok=True)
         if session:
             session.save(folder)
         probe.save(folder / 'checkpoint.json', dict(signature=signature, pairs=pairs, clock=panel.checkpoint()))

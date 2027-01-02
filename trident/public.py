@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 
 from quick_v3.scripts.cli_i18n import tr
-from quick_v3.scripts.performance import REQUEST_FIELDS
+from quick_v3.scripts.performance import REQUEST_FIELDS, timing_metadata
 from . import CLIENT_REVISION, client, probe, quick
 from .privacy import _public_text, _redact
 
@@ -107,6 +107,8 @@ class Session:
         except urllib.error.HTTPError as exc:
             with exc:
                 if route == 'browser-submit':
+                    if 'report' not in data:
+                        raise ValueError(tr('平台拒绝接收成绩') + f' (HTTP {exc.code})') from None
                     raise ValueError(tr('评分站拒绝发布（HTTP {}），交卷回执已保存在本机。').format(exc.code)) from None
                 if exc.code in (429, 502, 503, 504):
                     raise client.StationInterrupted(tr('评分站连接失败（HTTP {}），请检查站点地址和访问权限。').format(exc.code)) from None
@@ -131,16 +133,24 @@ class Session:
 
     def start(self, data, before, resume, *, review):
         if data['mode'] != 'smoke':
-            self.plan = {k: data[k] for k in ('mode', 'context', 'rounds', 'task', 'paper', 'area',
-                                              'ability_rounds', 'max_tokens', 'thinking_budget', 'cooldown')}
-            self.review = review
+            speed_only = data['mode'] == 'speed'
+            self.plan = {k: data[k] for k in ('mode', 'context', 'rounds', 'task', 'cooldown')}
+            if speed_only:
+                # Existing stations require these fields even without a paper.
+                self.plan.update(paper='standard-A', area='all', ability_rounds=1, max_tokens=32768)
+            else:
+                self.plan.update({k: data[k] for k in ('paper', 'area', 'ability_rounds', 'max_tokens', 'thinking_budget')})
+            self.review = False if speed_only else review
             self.meta = before
+            if speed_only and resume:
+                return  # quick.speed restores the run and checks its identity.
             if before and all(before.get(k) for k in ('model', 'engine', 'engine_version')):
                 self.web = self.request('version').get('web')
                 if not isinstance(self.web, str) or not re.fullmatch('[0-9a-f]{12}', self.web):
                     raise ValueError('Invalid station version')
+            if self.web and not speed_only:
                 fixed = {k:v for k,v in before.items() if k not in probe.OBSERVATIONS}
-                identity = [CLIENT_REVISION, quick.FINGERPRINT, self.web, self.origin, self.plan, review, fixed,
+                identity = [CLIENT_REVISION, quick.CHECKPOINT_FINGERPRINT, self.web, self.origin, self.plan, review, fixed,
                             data['endpoint'], data['message_policy']]
                 self.signature = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
             if resume:
@@ -156,8 +166,10 @@ class Session:
                     for row in self.speed:
                         timing = row.get('timings') if isinstance(row, dict) else None
                         rate = None
-                        if isinstance(timing, dict) and timing.get('timing_complete') is not False:
-                            rate = timing.get('predicted_per_second') or timing.get('decode_tokens_per_second')
+                        if isinstance(timing, dict):
+                            meta = timing_metadata(timing, row.get('completion_tokens'))
+                            if meta.get('timing_complete') is not False:
+                                rate = timing.get('predicted_per_second') or timing.get('decode_tokens_per_second')
                         self.panel.sample(rate)
                     self.panel.restore(saved.get('clock'))
                 elif data['mode'] == 'ability':
@@ -177,12 +189,14 @@ class Session:
         self.cookie = found[0].OutputString(attrs=[])
         if data['mode'] == 'smoke':
             return
-        key = self.exchange(dict(probe=before, persist=bool(self.web)))['probe'] if before else None
+        key = self.exchange(dict(probe=before, persist=bool(self.web))).get('probe') if before else None
+        if before and not key:
+            raise ValueError('Invalid probe receipt')
         plan = dict(probe=key, plan=self.plan)
         if self.web:
             plan['web'] = self.web
         session = self.exchange(plan)
-        self.run = session['run']
+        self.run = session.get('run')
         if not isinstance(self.run, str) or not re.fullmatch('[0-9a-f]{48}', self.run):
             raise ValueError('Invalid session')
 
@@ -226,12 +240,23 @@ class Session:
                 raise ValueError(tr('断点与当前测试配置不一致'))
 
     def pair(self, n, task, size, messages):
-        event = self.exchange(dict(round=n, task=task, size=size))
-        if event.get('messages') != messages or not isinstance(event.get('proof'), list):
-            raise ValueError('Incompatible speed workload')
+        if not self.run:
+            return
+        try:
+            event = self.exchange(dict(round=n, task=task, size=size))
+            if event.get('messages') != messages or not isinstance(event.get('proof'), list):
+                raise ValueError('Incompatible speed workload')
+        except (OSError, http.client.HTTPException, ValueError):
+            if self.plan['mode'] != 'speed':
+                raise
+            self.run = None
+            self.panel.log(tr('评分站不可用，继续本地测速，不投稿。'), '33')
+            return
         self.proofs.append(event['proof'])
 
     def sample(self, n, size, sample, raw):
+        if not self.run:
+            return
         elapsed = sample['wall'] * 1000
         ttft, interval = sample['ttft_ms'], sample['decode_sample_ms']
         if ttft is None or ttft > elapsed:
@@ -310,10 +335,10 @@ class Session:
         return report, ticket
 
     def finish(self, data, result, after, confirm):
-        report, ticket = result
         body = dict(protocol='browser-station-v1', rounds=data['rounds'] if self.speed else data['ability_rounds'],
-                    speed=self.speed, ability=[], report=report, ticket=ticket,
-                    ranking=dict(run=self.run, speed=self.proofs, cooldown=data['cooldown']))
+                    speed=self.speed, ability=[], ranking=dict(run=self.run, speed=self.proofs, cooldown=data['cooldown']))
+        if result is not None:
+            body['report'], body['ticket'] = result
         if self.meta:
             if not self.exchange(dict(after=after)).get('checked'):
                 raise ValueError('Invalid configuration receipt')
@@ -325,10 +350,10 @@ class Session:
         if not confirm:
             return
         body['save'] = dict(visibility='public', label=data['label'])
-        if data['notes']:
+        if result is not None and data['notes']:
             body['save']['note'] = data['notes']
         raw = json.dumps(body, ensure_ascii=False, allow_nan=False).encode()
-        if (not _public_text(data['label'], 120) or not _public_text(data['notes'], 2000, empty=True)
+        if (not _public_text(data['label'], 120) or not _public_text(body['save'].get('note', ''), 2000, empty=True)
                 or data['owner'] and not _public_text(data['owner'], 120)
                 or data['api_key'] and json.loads(_redact(raw, data['api_key'])) != body):
             raise ValueError(tr('配置字段不能包含路径或密钥。'))
@@ -340,6 +365,8 @@ class Session:
             if reply.get('verification') in ('changed', 'unknown'):
                 print(tr('无法核验配置，仅自己可见，不入榜、不发分。'))
                 return
+            if result is None:
+                return result_links(self.origin, 'speed', reply['id'], reply)
             paper, edition = data['paper'].split('-')
             ranking = f"capability&paper={paper}&edition={edition}&rounds={data['ability_rounds']}"
             result_links(self.origin, ranking, reply['id'], reply)

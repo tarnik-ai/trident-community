@@ -3,7 +3,6 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import getpass
 import http.client
-from http.cookies import SimpleCookie
 import ipaddress
 import json
 import os
@@ -21,6 +20,12 @@ from .terminal import Panel
 from quick_v3.scripts.cli_i18n import HelpFormatter, Parser, _messages, error_text, paper_name, select_language, tr
 
 _messages.update({
+    '评分站接收测速配置并签发凭证。成绩发布另行确认。': [
+        '評分站接收測速設定並簽發憑證。成績發佈另行確認。', 'The station receives speed settings and issues tickets. Publishing requires separate confirmation.',
+        '採点サイトに速度テストの設定を送り、証明を取得します。結果の公開は別途確認します。', '채점 서버에 속도 테스트 설정을 보내고 증명서를 받습니다. 결과 공개는 별도로 확인합니다.'],
+    '评分站不可用，继续本地测速，不投稿。': [
+        '評分站無法使用，繼續在本機測速，不投稿。', 'Station unavailable. Continuing locally without publication.',
+        '採点サイトを利用できないため、公開せずにローカルで速度テストを続けます。', '채점 서버를 사용할 수 없어 공개하지 않고 로컬에서 속도 테스트를 계속합니다.'],
     '未配置平台地址（{}），结果仅保存在本机。': [
         '未設定平台位址（{}），結果只保留在本機。', 'No platform configured ({}). Results saved locally only.',
         'プラットフォーム未設定（{}）。結果はこの端末にのみ保存しました。', '플랫폼이 설정되지 않았습니다({}). 결과는 이 기기에만 저장됩니다.'],
@@ -158,7 +163,7 @@ def _diagnostic(stage, data, error):
 
 
 def _upload(document):
-    """Upload only with explicit consent. Never raises."""
+    """Private stations and keyed speed submissions only."""
     platform = client.RUNNER_URL or os.environ.get(PLATFORM_URL_ENV, '').rstrip('/')
     if not platform:
         print(tr('未配置平台地址（{}），结果仅保存在本机。').format(PLATFORM_URL_ENV))
@@ -169,38 +174,18 @@ def _upload(document):
         print(tr('平台地址无效，请在 {} 配置 HTTPS 地址或本机 HTTP 地址。结果文件保留在本机。').format(PLATFORM_URL_ENV))
         return
     key = '' if client.RUNNER_URL else os.environ.get(SUBMIT_KEY_ENV, '')
-    public = not client.RUNNER_URL and not key and platform.startswith('https://')
+    if not client.RUNNER_URL and not key:
+        return
     owner = document.get('trident', {}).get('owner', '')
-    if public:
-        # The anonymous importer discards private notes, raw GPU samples and host details.
-        metadata = document['trident']['metadata']
-        fields = (*probe.WEIGHT_FIELDS, *probe.BUILD_FIELDS, *probe.RUNTIME_FIELDS, 'engine_version', 'gpu_count',
-                  'gpu_driver', 'kv', 'prefill', 'prefix_cache_slots', 'backend',
-                  'gpu_power_limit_w', 'vram_gb', 'vram_per_gpu_gb')
-        info = dict(owner=owner, metadata={k: metadata[k] for k in fields if k in metadata})
-        document = dict(document, trident=info, notes='', runs=[dict(speed=r['speed']) for r in document['runs']])
     raw = json.dumps(dict(document=document, owner=owner), allow_nan=False).encode()
-    url = platform + ('/api/v3/import' if public else '/api/v3/submit')
-    if not _confirm_upload(platform, raw, public):
+    url = platform + '/api/v3/submit'
+    if not _confirm_upload(platform, raw, public=False):
         return
     request = urllib.request.Request(url, raw, {'Content-Type': 'application/json'})
     if key:
         request.add_unredirected_header('X-Submit-Key', key)
-    starting = public
     try:
         opener = website.Session(platform).opener
-        if public:
-            request.add_unredirected_header('X-Trident-Claim', '1')
-            # A fresh anonymous session, scoped to this upload. Never use browser or account cookies.
-            with opener.open(platform + '/', timeout=30) as page:
-                name = '__Host-trident-export'
-                cookies = [SimpleCookie(v) for v in page.headers.get_all('Set-Cookie', [])]
-                session, = [c[name] for c in cookies if name in c]
-                if not session['secure'] or session['domain'] or session['path'] != '/':
-                    raise ValueError('Invalid session')
-                request.add_unredirected_header('Cookie', session.OutputString(attrs=[]))
-                request.add_unredirected_header('Origin', platform)
-        starting = False
         with opener.open(request, timeout=30) as response:
             reply = probe.strict_json(response.read(65537))
         ids = reply['ids']
@@ -208,25 +193,18 @@ def _upload(document):
                 or not re.fullmatch('[a-zA-Z0-9_-]{1,128}', ids[0])):
             raise ValueError('Invalid receipt')
         print(tr('已收到投稿回执'), json.dumps(ids))
-        if public:
-            website.result_links(platform, 'speed', ids[0], reply)
     except urllib.error.HTTPError as error:
         _diagnostic('Speed upload', document, error)
         with error:
             if 300 <= error.code < 400:
                 print(tr('已拒绝上传重定向（HTTP {}），请配置最终平台地址。结果文件保留在本机。').format(error.code))
                 return
-            print(tr('无法建立上传会话' if starting else '平台拒绝接收成绩'), f'(HTTP {error.code})')
+            print(tr('平台拒绝接收成绩'), f'(HTTP {error.code})')
             if error.code == 429:
                 print(tr('请求受到限制，请稍后重试。'))
-            elif public:
-                print(tr('请检查网络或下载最新版脚本。结果已保存在本机，可在网站选择「导入 JSON」，无需重新测速。'))
     except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as error:
         _diagnostic('Speed upload', document, error)
-        if starting:
-            print(tr('无法建立上传会话'), tr('请检查网络或下载最新版脚本。结果已保存在本机，可在网站选择「导入 JSON」，无需重新测速。'))
-        else:
-            print(tr('上传结果未确认，请先在网站核对。文件已保存在本机。'))
+        print(tr('上传结果未确认，请先在网站核对。文件已保存在本机。'))
 
 
 def _local_endpoints():
@@ -552,6 +530,8 @@ def _scope(data, session, limit):
         print(tr('测速上限固定：常规 384 token，固定编程题 512 token。'))
     if session and ability:
         print(session.origin, tr('评分站接收配置和逐题作答。成绩发布另行确认。'))
+    elif session and mode == 'speed' and not os.getenv(SUBMIT_KEY_ENV):
+        print(_origin(os.getenv(PLATFORM_URL_ENV)), tr('评分站接收测速配置并签发凭证。成绩发布另行确认。'))
     if client.RUNNER_URL and mode != 'speed':
         print(client.RUNNER_URL, tr('评分站将收到测试配置、逐题作答（可能含推理和工具调用）、用量及测速结果。'))
 
@@ -728,9 +708,11 @@ def _unchanged(data, before, wizard, session=None):
 
 
 def _public_exam(session, data, before, wizard):
-    result = session.exam(data)
-    if not _unchanged(data, before, wizard, session):
-        raise ValueError(tr('测前测后配置不一致或无法核验，结果仅保存在本机。'))
+    result = None
+    if data['mode'] != 'speed':
+        result = session.exam(data)
+        if not _unchanged(data, before, wizard, session):
+            raise ValueError(tr('测前测后配置不一致或无法核验，结果仅保存在本机。'))
 
     def confirm(raw):
         return _confirm_upload(session.origin, raw)
@@ -926,24 +908,44 @@ def main():
         stage = 'Scoring service'
         if client.RUNNER_URL and data['mode'] in ('smoke', 'ability'):
             return submit()
-        public_exam = session if data['mode'] != 'speed' else None
-        if public_exam:
-            if not wizard:
+        speed_only = data['mode'] == 'speed'
+        if speed_only:
+            if not sys.stdin.isatty() or not os.getenv(PLATFORM_URL_ENV) or os.getenv(SUBMIT_KEY_ENV):
+                session = None
+            elif resume and (not re.fullmatch('[a-f0-9]{32}', resume)
+                             or not (probe.ROOT / 'quick-jobs' / resume / 'session.json').is_file()):
+                # Local checkpoints have no tickets for already measured pairs.
+                session = None
+        if session:
+            if not wizard and not speed_only:
                 papers = session.papers()
                 if not papers or ability and data['paper'] not in papers:
                     parser.error(tr('评分站暂无可用试卷，仍可测速。'))
                 print(session.origin, tr('评分站接收配置和逐题作答。成绩发布另行确认。'))
-            if ability:
+            if ability or speed_only:
                 quick._configure(data)
-            session.panel = panel
-            session.start(data, getattr(session, 'before', None), resume, review=review)
+            meta = getattr(session, 'before', None)
+            try:
+                if speed_only:
+                    origin = _origin(os.environ[PLATFORM_URL_ENV])
+                    if origin != session.origin:
+                        session = website.Session(origin)
+                    if not wizard:
+                        print(origin, tr('评分站接收测速配置并签发凭证。成绩发布另行确认。'))
+                session.panel = panel
+                session.start(data, meta, resume, review=review)
+            except (OSError, http.client.HTTPException, ValueError):
+                if not speed_only:
+                    raise
+                print(tr('评分站不可用，继续本地测速，不投稿。'))
+                session = None
             if data['mode'] == 'smoke':
                 return session.exam(data)
-            if data['mode'] == 'ability' or session.paused:
+            if ability and (data['mode'] == 'ability' or session.paused):
                 return _public_exam(session, data, before, wizard)
         stage = 'Speed test'
-        document = quick.speed(data, panel=panel, cache_field=cache_field, resume=resume, session=public_exam)
-        verified = _unchanged(data, before, wizard)
+        document = quick.speed(data, panel=panel, cache_field=cache_field, resume=resume, session=session)
+        verified = _unchanged(data, before, wizard, session if speed_only else None)
         if not verified:
             # A diagnostic file must not pass as an importable quick-v3 result.
             document['configuration_verified'] = False
@@ -956,7 +958,7 @@ def main():
             raise SystemExit(1)
         print(tr('测速结果已保存在本机'), path)
         stage = 'Scoring service'
-        if public_exam:
+        if session and session.run:
             (probe.ROOT / 'quick-jobs' / document['id'] / 'session.json').unlink(missing_ok=True)
             return _public_exam(session, data, before, wizard)
         if ability:

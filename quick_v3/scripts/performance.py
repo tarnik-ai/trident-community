@@ -197,7 +197,7 @@ def normalize(row):
             multi_phase and not obs and prompt_n is None
         ))
     pp = _rate(t, "prompt", "prefill_tokens_per_second")
-    tg = _rate(t, "predicted", "decode_tokens_per_second")
+    tg = _rate(t, "predicted", "decode_tokens_per_second") if meta.get('timing_complete', True) else None
     ms = _measurement(t.get("prompt_ms"))
     gen = _measurement(t.get("predicted_ms"))
     # llama.cpp predicted_n includes the first token, generated during prefill.

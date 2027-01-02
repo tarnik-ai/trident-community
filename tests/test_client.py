@@ -77,6 +77,9 @@ class Simulation(BaseHTTPRequestHandler):
             return self.reply(dict(type='message', role='assistant', stop_reason='end_turn',
                                    content=[dict(type='thinking', thinking='private'), dict(type='text', text='visible')],
                                    usage=dict(input_tokens=10, output_tokens=7, output_tokens_details=dict(reasoning_tokens=4))))
+        if self.path == '/api/v3/browser-submit':
+            self.server.published = data, self.headers.get('X-Trident-Claim')
+            return self.reply(dict(accepted=True, id='web-' + 'a'*32, claim_token='1999999999.'+'b'*32))
         if self.path == '/api/v3/browser-start':
             if self.headers.get('X-Trident-View') != 'progress':
                 return self.send_error(400)
@@ -95,6 +98,8 @@ class Simulation(BaseHTTPRequestHandler):
             if 'probe' in exam:
                 return self.reply(dict(probe='e'*48))
             if 'task' in exam:
+                if getattr(self.server, 'fail_ticket', None) == sum('task' in s for s, _, _ in self.server.station):
+                    return self.send_error(503)
                 from quick_v3.scripts.workloads import messages
                 return self.reply(dict(messages=messages(exam['task'], exam['size'], exam['round']), proof=['1','2']))
             if 'paper' in exam:
@@ -183,6 +188,84 @@ class ClientTests(unittest.TestCase):
         self.cli('--install', 'kit')
         self.assertTrue((self.root / 'kit/LICENSE').is_file())
         self.assertIn(b'https://ai.tarnik.au', self.cli('--help'))
+
+    def interactive_speed(self, model, base, *extra, answers=()):
+        argv = ['trident.py', '--lang', 'en', '--endpoint', model+'/v1', '--model', 'demo', '--no-gpu',
+                '--out', str(self.root/'speed'), '--task', 'general', '--context', '2048', *extra]
+        if base:
+            argv += ['--platform', base]
+        with (patch.object(sys, 'argv', argv), patch.object(sys.stdin, 'isatty', return_value=True),
+              patch.dict(os.environ, TRIDENT_API_KEY='example-model-key', TRIDENT_PLATFORM_URL='', TRIDENT_SUBMIT_KEY=''),
+              patch.object(vps.probe, 'ROOT', self.root), patch.object(os, 'umask'),
+              patch('builtins.input', side_effect=answers), patch('sys.stdout', new_callable=StringIO) as out):
+            vps.main()
+        return out.getvalue()
+
+    def test_speed_uses_public_tickets_and_exact_preview(self):
+        for publish in (False, True):
+            site, base = self.simulate()
+            _, model = self.simulate()
+            output = self.interactive_speed(model, base, '--owner', 'Test', '--notes', 'private note',
+                                            answers=['v', '' if publish else 'n'])
+            steps = [step for step, _, _ in site.station]
+            self.assertEqual(steps[1]['plan']['mode'], 'speed')
+            self.assertNotIn('thinking_budget', steps[1]['plan'])
+            self.assertEqual(sum('task' in step for step in steps), 2)
+            self.assertFalse(any('paper' in step or 'answer' in step for step in steps))
+            self.assertEqual(steps[0]['probe'], steps[-2]['after'])
+            self.assertFalse(any(auth or path.endswith(('/import', '/submit')) for path, auth in site.log))
+            self.assertEqual(hasattr(site, 'published'), publish)
+            self.assertFalse(list((self.root/'speed').rglob('session.json')))
+            if publish:
+                body, claim = site.published
+                self.assertEqual(claim, '1')
+                self.assertEqual(steps[-1]['digest'], vps.website._digest(body))
+                self.assertTrue({'report', 'ticket'}.isdisjoint(body))
+                self.assertEqual(body['config'], {'owner':'Test', 'context':2048})
+                self.assertEqual((len(body['speed']), len(body['ranking']['speed'])), (4, 2))
+                self.assertIn(json.dumps(body, ensure_ascii=False), output)
+                self.assertIn('/?ranking=speed#claim=', output)
+                for secret in ('example-model-key', model, 'private note', 'hello'):
+                    self.assertNotIn(secret, json.dumps([steps, body]))
+
+    def test_speed_offline_fallback_never_imports_or_repeats_pairs(self):
+        for failed in (0, 2):
+            site, base = self.simulate()
+            model, url = self.simulate()
+            site.fail_ticket = failed
+            if not failed:
+                site.shutdown()
+                site.server_close()
+            output = self.interactive_speed(url, base, '--minimal-telemetry')
+            self.assertIn('Continuing locally', output)
+            self.assertEqual(len(model.requests), 4)
+            self.assertFalse(any(p.endswith(('submit', 'import')) for p, _ in site.log))
+        self.assertEqual(len(list((self.root/'speed').glob('*.json'))), 2)
+
+    def test_speed_resume_preserves_tickets_or_stays_local(self):
+        for online in (True, False):
+            site, base = self.simulate()
+            model, url = self.simulate()
+            model.fail_at = 5
+            previous = set((self.root/'speed').rglob('checkpoint.json'))
+            with self.assertRaises(SystemExit), patch('sys.stderr', new_callable=StringIO):
+                self.interactive_speed(url, base if online else None, '--minimal-telemetry')
+            path, = set((self.root/'speed').rglob('checkpoint.json')) - previous
+            self.assertEqual(len(json.loads(path.read_bytes())['pairs'][0]), 2)
+            self.assertEqual((path.parent/'session.json').exists(), online)
+            model.requests.clear()
+            self.interactive_speed(url, base, '--minimal-telemetry', '--resume', path.parent.name,
+                                   answers=['y'] if online else [])
+            self.assertEqual(len(model.requests), 2)
+            # Only the interrupted second pair needs a fresh ticket.
+            tickets = [s['size'] for s, _, _ in site.station if 'task' in s]
+            self.assertEqual(tickets, ['short', '1024', '1024'] if online else [])
+            if online:
+                body, _ = site.published
+                self.assertEqual(len(body['ranking']['speed']), 2)
+                self.assertNotIn('metadata', body)
+            else:
+                self.assertFalse(site.log)
 
     def test_public_exam_without_private_station(self):
         for mode in ('ability', 'full'):
@@ -348,6 +431,16 @@ class ClientTests(unittest.TestCase):
         self.assertNotIn('decode_estimated', row)
         self.assertIsNone(sample(iter([start+end]))['tg'])
         self.assertIsNone(sample(iter([start, end]), timing_complete=False)['tg'])
+        for partial in (dict(timing_complete=False, predicted_per_second=428),
+                        dict(untimed_tokens=1, decode_tokens_per_second=180),
+                        dict(timing_complete=True, timed_tokens=98, injected_tokens=2, predicted_per_token_ms=5)):
+            row = sample(iter([start, end]), **partial)
+            self.assertIsNone(row['tg'])
+            self.assertFalse(row['timing_complete'])
+            self.assertNotIn('decode_estimated', row)
+            self.assertEqual(row['end_rate'], 101 / 1.25)
+        self.assertEqual(sample(iter([start, end]), timed_tokens=99, injected_tokens=2,
+                                decode_tokens_per_second=180)['tg'], 180)
 
     def test_speed_rejects_invalid_samples_without_replaying_generation(self):
         for content, reason, count in [('', 'stop', 10), ('x', 'content_filter', 10),
@@ -455,8 +548,12 @@ class ClientTests(unittest.TestCase):
         text = checkpoint.read_text()
         for value in ('example-model-key', base, 'hello'):
             self.assertNotIn(value, text)
-        saved = json.loads(text)['pairs'][0]
+        state = json.loads(text)
+        saved = state['pairs'][0]
         self.assertEqual(len(saved), 2)
+        # A pre-fix checkpoint may include the engine's partial rate.
+        saved[0].update(timing_complete=False, tg=428)
+        checkpoint.write_text(json.dumps(state))
         resume = ['--resume', checkpoint.parent.name]
         self.cli(*args, *resume, '--rounds', '2', expected=2)
         http.log.clear()
@@ -468,7 +565,8 @@ class ClientTests(unittest.TestCase):
         path, = (self.root / 'trident-runs').glob('*.json')
         rows = json.loads(path.read_bytes())['runs'][0]['speed']
         self.assertNotIn('clock', path.read_text())
-        self.assertEqual(rows[:2], saved)
+        self.assertEqual(rows[:2], [dict(saved[0], tg=None), saved[1]])
+        self.assertEqual(json.loads(checkpoint.read_bytes())['pairs'][0], saved)
         self.assertEqual(len(rows), 4)
 
     def test_plain_progress_in_each_language(self):
@@ -918,47 +1016,32 @@ class ClientTests(unittest.TestCase):
             ask.assert_not_called()
 
     def test_public_upload_403_reports_stage(self):
+        session = vps.website.Session('https://upload.example')
+        self.assertIn(vps.CLIENT_REVISION, dict(session.opener.addheaders)['User-Agent'])
         for start in (True, False):
-            with (patch.dict(os.environ, TRIDENT_PLATFORM_URL='https://upload.example', TRIDENT_SUBMIT_KEY=''),
-                  patch.object(sys.stdin, 'isatty', return_value=True), patch('builtins.input', return_value=''),
-                  patch('builtins.print') as display, patch('urllib.request.build_opener') as opener):
-                page = BytesIO()
-                page.headers = Message()
-                page.headers.add_header('Set-Cookie', '__Host-trident-export=example; Secure; Path=/')
-                error = vps.urllib.error.HTTPError('https://upload.example', 403, 'Forbidden', {}, BytesIO())
-                opener.return_value.open.side_effect = [error] if start else [page, error]
-                vps._upload(dict(trident=dict(metadata={}), runs=[]))
-                self.assertIn(vps.CLIENT_REVISION, dict(opener.return_value.addheaders)['User-Agent'])
-                self.assertEqual(opener.return_value.open.call_count, 1 if start else 2)
-                display.assert_any_call(vps.tr('无法建立上传会话' if start else '平台拒绝接收成绩'), '(HTTP 403)')
+            error = vps.urllib.error.HTTPError(session.origin, 403, 'Forbidden', {}, BytesIO())
+            with patch.object(session.opener, 'open', side_effect=error) as send, self.assertRaisesRegex(ValueError, '403'):
+                if start:
+                    session.start(dict(mode='smoke'), None, None, review=False)
+                else:
+                    session.cookie = 'example'
+                    session.request('browser-submit', {})
+            send.assert_called_once()
 
-    def test_upload_preview_is_exact_and_cancel_is_local(self):
-        with (patch.dict(os.environ, TRIDENT_PLATFORM_URL='https://upload.example', TRIDENT_SUBMIT_KEY=''),
-              patch.object(sys.stdin, 'isatty', return_value=True),
-              patch('builtins.input', side_effect=['v', 'N', 'v', '']), patch('builtins.print') as display,
-              patch('urllib.request.build_opener') as opener):
-            document = dict(trident=dict(owner='Ada', metadata=dict(cpu='private', gpu_count=2)), notes='private',
-                            runs=[dict(speed=[], gpu_samples=[['private']])])
-            vps._upload(document)
-            opener.assert_not_called()
-            page = BytesIO()
-            page.headers = Message()
-            page.headers['Set-Cookie'] = '__Host-trident-export=test; Path=/; HttpOnly; Secure; SameSite=Strict'
-            page.headers['Set-Cookie'] = 'unrelated=test; Path=/'
-            opener.return_value.open.side_effect = [page, BytesIO(b'{"ids":["anon-123"]}')]
-            vps._upload(document)
-            request = opener.return_value.open.call_args.args[0]
-            display.assert_any_call(request.data.decode())
-            self.assertEqual(request.full_url, 'https://upload.example/api/v3/import')
-            self.assertEqual(request.get_header('Origin'), 'https://upload.example')
-            self.assertEqual(request.get_header('Cookie'), '__Host-trident-export=test')
-            self.assertNotIn(b'private', request.data)
-            self.assertEqual(document['notes'], 'private')
-            self.assertEqual(json.loads(request.data)['document']['trident']['metadata'], {'gpu_count': 2})
-            display.assert_any_call(vps.tr('已收到投稿回执'), '["anon-123"]')
-            display.assert_any_call('https://upload.example/?ranking=speed', 'https://upload.example/?detail=anon-123', sep='\n')
-
-            self.assertEqual(request.get_header('X-trident-claim'), '1')
+    def test_public_session_scopes_cookie_to_platform(self):
+        session = vps.website.Session('https://upload.example')
+        page = BytesIO()
+        page.headers = Message()
+        page.headers.add_header('Set-Cookie', '__Host-trident-export=test; Path=/; HttpOnly; Secure; SameSite=Strict')
+        page.headers.add_header('Set-Cookie', 'unrelated=test; Path=/')
+        with patch.object(session.opener, 'open', side_effect=[page, BytesIO(b'{}')]) as send:
+            session.start(dict(mode='smoke'), None, None, review=False)
+            session.request('browser-submit', {})
+        request = send.call_args.args[0]
+        self.assertEqual(request.full_url, session.origin + '/api/v3/browser-submit')
+        self.assertEqual(request.get_header('Origin'), session.origin)
+        self.assertEqual(request.get_header('Cookie'), '__Host-trident-export=test')
+        self.assertEqual(request.get_header('X-trident-claim'), '1')
 
     def test_private_claim_links_for_speed_and_exam_submissions(self):
         origin = 'https://upload.example'
@@ -989,15 +1072,12 @@ class ClientTests(unittest.TestCase):
                                         origin + '/?detail=' + uid + suffix, sep='\n')
 
     def test_public_upload_requires_anonymous_session(self):
-        with (patch.dict(os.environ, TRIDENT_PLATFORM_URL='https://upload.example', TRIDENT_SUBMIT_KEY=''),
-              patch.object(sys.stdin, 'isatty', return_value=True),
-              patch('builtins.input', return_value='y'), patch('builtins.print'),
-              patch('urllib.request.build_opener') as opener):
-            page = BytesIO()
-            page.headers = Message()
-            opener.return_value.open.return_value = page
-            vps._upload(dict(trident=dict(metadata={}), runs=[]))
-            opener.return_value.open.assert_called_once_with('https://upload.example/', timeout=30)
+        session = vps.website.Session('https://upload.example')
+        page = BytesIO()
+        page.headers = Message()
+        with patch.object(session.opener, 'open', return_value=page) as send, self.assertRaisesRegex(ValueError, 'Invalid session'):
+            session.start(dict(mode='smoke'), None, None, review=False)
+        send.assert_called_once_with(session.origin + '/new', timeout=15)
 
     def test_keyed_upload_never_uses_anonymous_import(self):
         with (patch.dict(os.environ, TRIDENT_PLATFORM_URL='https://upload.example', TRIDENT_SUBMIT_KEY='test'),

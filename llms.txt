@@ -7,6 +7,7 @@
   python3 -I trident.py --endpoint http://127.0.0.1:8080/v1 --mode speed --task general --rounds 1 --context 2048
 - Use --model when needed. Prefer a locally supplied TRIDENT_API_KEY over putting secrets in prompts or command arguments.
 - Speed defaults to one round across all scenarios. The detected context limit can be expensive. Set --context for a smaller plan. Unknown context defaults to 2048.
+- The development wizard and interactive speed runs with a public platform request tickets before publication. The station receives the plan and, with full telemetry, settings before and after testing. Unattended standalone speed runs stay local.
 - Context affects speed only. Speed requests have fixed output limits of 384 tokens or 512 for the fixed coding task.
 - For ability and full runs, --max-tokens accepts 8192, 16384, 32768 (default) or 65536. --thinking-budget defaults to 4096, 8192, 16384 or 16384 respectively. Use an integer >= 1024 and below the output limit. The two lowest limits can truncate answers. Probes omit the thinking budget. Full papers use AI review unless --no-auto-review is set. Sections use automatic scoring only.
 - Keep the client revision, budget and review choice unchanged for a public full-run speed checkpoint. GitHub issue links are local drafts. Do not open them or submit reports without permission.

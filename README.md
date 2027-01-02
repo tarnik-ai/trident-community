@@ -42,7 +42,7 @@ python3 -I trident.py --endpoint http://127.0.0.1:8080/v1 --mode speed --task ge
 ## 数据、发布和续测
 
 - **完整遥测默认开启**。当前开发版在选择语言后、探测前单独询问是否缩小范围。回车或 N 完整探测，Y 精简探测。网页复选框只影响网页测试。完整向导可能发出最多四次可计费的短探测。`--minimal-telemetry` 跳过扩展探测、试探性生成和硬件采样。实际评测仍会请求模型。独立测速默认写入 `trident-runs/`，可用 `--out` 更改目录。
-- 模型密钥只发给所选模型。向导会查询可用试卷。能力评测需要向评分站发送配置、逐题作答、用量和计时，即使最后不公开成绩。`--platform` 指定兼容平台，`--station` 使用授权评分站。详见[数据清单](docs/privacy.md)。
+- 模型密钥只发给所选模型。向导会查询可用试卷。开发版公开向导和指定公开平台的交互式仅测速会发送计划，按组领取测速凭证。完整探测还会发送测前、测后的配置。成绩仍需单独确认才发布。未指定平台的命令行测速、无终端测速或领证中断的测速仅保存在本机。能力评测需要向评分站发送配置、逐题作答、用量和计时，即使最后不公开成绩。`--platform` 指定兼容平台，`--station` 使用授权评分站。详见[数据清单](docs/privacy.md)。
 - **公开投稿提示中，回车或 Y 会发布成绩**。`V` 预览 JSON，`N` 跳过发布。无交互终端时不公开投稿。私站测速投稿需明确选择 `Y`。支持认领的站点会返回两条共享同一凭据的私密链接。七天内打开任一链接即可认领。对外分享请用网页的分享按钮。
 - 在原命令后加 `--resume ID`，保持客户端版本、评分站、模型、参数和输出目录一致。测速复用已完成的样本对。完整遥测可核验时，公开答题遇到 Ctrl+C 或断线会尝试向站点确认暂停。恢复需要有效断点和匹配的引擎版本。续测不计暂停时间。测速与答题的 ID 不同。**请勿分享任务目录或 `session.json`，其中有恢复凭据。**
 - 出错时可检查终端的脱敏诊断。打开草稿链接会把草稿字段传给 GitHub，客户端不会自动提交 [Issue](https://github.com/tarnik-ai/trident-community/issues)。请勿附上密钥、答卷、认领链接或原始日志。
@@ -85,7 +85,7 @@ Three fixed lines show time, overall and section progress above the request log.
 
 ### Privacy and recovery
 
-Full telemetry is on by default. In the development build the CLI asks after language selection, before discovery. Press Enter or N for full detection, Y for minimal. The browser checkbox affects browser tests only. Full detection may send up to four billable probes. `--minimal-telemetry` skips extended probes and hardware sampling. Standalone speed tests save files under `trident-runs/` or `--out`. The wizard checks paper availability. Model keys go only to the selected model service. Exams send settings, answers, usage and timings to the grader even if you decline publication. Use `--platform` for a compatible platform or `--station` for an authorized station.
+Full telemetry is on by default. In the development build the CLI asks after language selection, before discovery. Press Enter or N for full detection, Y for minimal. The browser checkbox affects browser tests only. Full detection may send up to four billable probes. `--minimal-telemetry` skips extended probes and hardware sampling. Standalone speed tests save files under `trident-runs/` or `--out`. The wizard checks paper availability. In the development build, interactive public speed tests send the plan and request tickets for each pair. Full telemetry also sends settings before and after the run. Publication requires a separate confirmation. Speed tests stay local without a terminal or configured platform, or if ticket collection fails. Model keys go only to the selected model service. Exams send settings, answers, usage and timings to the grader even if you decline publication. Use `--platform` for a compatible platform or `--station` for an authorized station.
 
 **Enter or Y publishes at the public upload prompt.** Use `V` to preview JSON and `N` to skip publication. Unattended runs do not publish public results. Private speed uploads require `Y`. The two private links returned after a new public submission share one claim credential. Open either within seven days to claim the result. Share via the website instead.
 
