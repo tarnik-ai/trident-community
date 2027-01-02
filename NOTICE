@@ -1,0 +1,16 @@
+Trident Community
+Copyright 2026 Tarnik-ai contributors
+
+The client and documentation are licensed under the Apache License, Version 2.0.
+The speed workloads retain the terms of their upstream authors.
+
+Six task libraries: gengchaogit/llm_speedtest, python/llm_test_backend.py
+https://github.com/gengchaogit/llm_speedtest/tree/07895cffd90bb9ff4847695ed7f90d097832518c
+Adapted for deterministic inputs and pre-calibrated lengths in datasets/workloads.json
+and scripts/workloads.py. The upstream README declares MIT at that revision.
+MIT notice for the contributors to llm_speedtest is in quick_v3/scripts/MIT-workloads.
+
+Fixed coding task and code-output check: oktothemoon/llm-speedtest
+https://github.com/oktothemoon/llm-speedtest/tree/b114a7192e9605f86a175cee8a9328e668d2518a
+datasets/code.txt uses a fixed run ID. scripts/performance.py checks the shape of
+the reply without executing it. See quick_v3/scripts/LICENSE for the MIT notice.

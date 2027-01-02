@@ -1,0 +1,53 @@
+[Bench run 1024-0-00000] Implement the Python module described in the specification below. Reply with code only: one Python code block containing the complete module, followed by a second code block with the pytest tests. Do not explain anything before or after the code.
+
+Specification: module `jobq` -- a small in-process job queue with retries, rate limiting and a result cache.
+
+1. Priority. An IntEnum named Priority with members LOW = 0, NORMAL = 1, HIGH = 2 and CRITICAL = 3. Higher values
+run first. Jobs with the same priority run in the order they were submitted (FIFO), which the queue must guarantee
+by keeping a monotonically increasing sequence number next to each entry.
+
+2. Job. A frozen dataclass named Job with the fields: job_id (str), name (str), payload (dict[str, object]),
+priority (Priority, default NORMAL), max_attempts (int, default 3), timeout_s (float, default 30.0) and
+created_at (float, set by the queue from a monotonic clock when the job is submitted). Validate in __post_init__
+that max_attempts is between 1 and 10 and that timeout_s is positive; raise ValueError with a clear message otherwise.
+
+3. JobResult. A dataclass named JobResult with the fields: job_id (str), ok (bool), value (object | None),
+error (str | None), attempts (int) and duration_s (float). Add a classmethod success(job_id, value, attempts,
+duration_s) and a classmethod failure(job_id, error, attempts, duration_s) that build the two kinds of result.
+
+4. RetryPolicy. A dataclass with base_delay_s (float, default 0.5), factor (float, default 2.0), max_delay_s
+(float, default 30.0) and jitter (float between 0 and 1, default 0.1). Method delay_for(attempt: int,
+rng: random.Random) -> float returns min(max_delay_s, base_delay_s * factor ** (attempt - 1)) multiplied by a
+random value in [1 - jitter, 1 + jitter]. Attempt numbers start at 1; raise ValueError for attempt < 1.
+
+5. TokenBucket. A rate limiter with a capacity (int) and a refill rate in tokens per second (float). It takes a
+clock callable (default time.monotonic) so tests can control time. Method try_acquire(n: int = 1) -> bool removes
+n tokens if they are available and returns True, otherwise returns False and removes nothing. Method
+wait_time(n: int = 1) -> float returns how many seconds until n tokens will be available (0.0 if they already are).
+Refilling happens lazily inside both methods, based on the time elapsed since the last refill, and never exceeds
+the capacity.
+
+6. LRUCache. A generic least-recently-used cache, LRUCache[K, V], built on collections.OrderedDict, with a maximum
+size and an optional time-to-live in seconds. Methods: get(key) -> V | None (moves the key to the most recent
+position; expired entries count as missing and are removed), put(key, value), __len__, and a stats() method that
+returns a dict with the keys hits, misses, evictions and expirations.
+
+7. JobQueue. The main class. Its constructor takes handlers: dict[str, Callable[[dict[str, object]], object]],
+a RetryPolicy, a TokenBucket, an LRUCache[str, JobResult] and an optional random seed. Methods:
+- submit(name, payload, priority=Priority.NORMAL, max_attempts=3) -> str creates a Job with a new uuid4 hex id,
+  pushes it onto a heapq keyed by (-priority, sequence) and returns the id. Unknown handler names raise KeyError.
+- run_next() -> JobResult | None pops the highest-priority job, waits for the rate limiter, calls the handler and
+  retries failures according to the RetryPolicy, sleeping through an injectable sleep function. The result is
+  stored in the cache under the job id and also returned. An empty queue returns None.
+- run_all() -> list[JobResult] keeps calling run_next() until the queue is empty.
+- result(job_id) -> JobResult | None reads from the cache.
+- pending() -> int returns the number of queued jobs.
+Use the logging module (logger = logging.getLogger(__name__)) for one info line per finished job and one warning
+line per retry. Never swallow KeyboardInterrupt.
+
+8. Tests. After the module, write pytest tests that cover: FIFO order within a priority, priority order across
+priorities, the retry delays (with a seeded random.Random), a handler that fails twice and then succeeds, a handler
+that always fails, the token bucket with a fake clock, LRU eviction order, TTL expiry with a fake clock, and the
+validation errors in Job.
+
+Write clean, idiomatic Python 3.11 with full type hints and short docstrings.

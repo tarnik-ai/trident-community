@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+*.pyc
+.env
+dist/
+trident-runs/
+*.log

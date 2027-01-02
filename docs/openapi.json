@@ -1,0 +1,140 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Trident discovery, public profiles and account records",
+    "version": "3.0.0",
+    "description": "Use only operations advertised by GET /api/v3/agent on the authorized origin. Account keys have no scoring, payment, deletion or runner permissions."
+  },
+  "servers": [{"url": "/"}],
+  "paths": {
+    "/api/v3/agent": {
+      "get": {
+        "operationId": "discover",
+        "responses": {
+          "200": {"description": "Per-host capabilities", "content": {"application/json": {"schema": {
+            "type": "object", "required": ["version", "mode", "results", "rankings"],
+            "properties": {
+              "mode": {"enum": ["readonly", "guest", "local"]},
+              "version": {"type": "string"},
+              "results": {"type": "string"},
+              "rankings": {"type": "array", "items": {"type": "string"}},
+              "cli": {"type": "string"},
+              "source": {"type": "string"},
+              "checksum": {"type": "string"},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "records": {"type": "object"},
+              "uagi": {"type": "string"},
+              "profile": {"type": "string"}
+            }
+          }}}}
+        }
+      }
+    },
+    "/api/v3/uagi": {
+      "get": {
+        "operationId": "getPoints",
+        "parameters": [
+          {"name": "offset", "in": "query", "schema": {"type": "integer", "minimum": 0, "maximum": 100000000}},
+          {"name": "profile", "in": "query", "description": "Return a public profile instead of a ranking page", "schema": {"type": "string", "pattern": "^[0-9a-f]{16}$"}}
+        ],
+        "responses": {
+          "200": {"description": "Ranking page of up to 50 entries or one profile", "content": {"application/json": {"schema": {
+            "oneOf": [
+              {"type": "object", "required": ["rows", "more"], "properties": {
+                "rows": {"type": "array", "maxItems": 50, "items": {"$ref": "#/components/schemas/Points"}},
+                "more": {"type": "boolean"}
+              }},
+              {"allOf": [
+                {"$ref": "#/components/schemas/Points"},
+                {"type": "object", "required": ["records"], "properties": {
+                  "records": {"type": "array", "items": {"type": "object", "required": ["id", "label", "summary"],
+                    "properties": {"id": {"type": "string"}, "label": {"type": "string"}, "summary": {"type": "string"}}}}
+                }}
+              ]}
+            ]
+          }}}},
+          "404": {"description": "Unknown profile or invalid offset"},
+          "429": {"description": "Rate limited"}
+        }
+      }
+    },
+    "/api/v3/agent/records": {
+      "get": {
+        "operationId": "getOwnRecords",
+        "security": [{"recordsKey": []}],
+        "responses": {
+          "200": {"description": "Private response, including notes. Do not log.", "content": {"application/json": {"schema": {
+            "type": "object", "required": ["scope", "records"],
+            "properties": {
+              "scope": {"enum": ["read", "edit"]},
+              "records": {"type": "array", "items": {"$ref": "#/components/schemas/Record"}}
+            }
+          }}}},
+          "401": {"description": "Missing or invalid key"},
+          "403": {"description": "Server clients only"},
+          "429": {"description": "Rate limited"}
+        }
+      },
+      "post": {
+        "operationId": "changeOwnRecord",
+        "description": "Edit scope only. JSON body up to 16 KiB with Content-Length. No Origin header.",
+        "security": [{"recordsKey": []}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {
+            "oneOf": [
+              {"type": "object", "additionalProperties": false, "required": ["id", "action"], "minProperties": 3,
+                "properties": {
+                  "id": {"type": "string", "minLength": 1},
+                  "action": {"const": "edit"},
+                  "label": {"type": "string", "minLength": 1, "maxLength": 256},
+                  "note": {"type": "string", "maxLength": 2000},
+                  "visibility": {"enum": ["private", "public"]}
+                }},
+              {"type": "object", "additionalProperties": false, "required": ["id", "action"],
+                "properties": {"id": {"type": "string", "minLength": 1}, "action": {"enum": ["archive", "restore"]}}}
+            ]
+          }}}
+        },
+        "responses": {
+          "200": {"description": "Saved", "content": {"application/json": {"schema": {"type": "object", "required": ["ok"], "properties": {"ok": {"const": true}}}}}},
+          "400": {"description": "Invalid request or inaccessible record"},
+          "401": {"description": "Missing or invalid key"},
+          "403": {"description": "Edit permission required, or forbidden Origin"},
+          "429": {"description": "Rate limited"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "recordsKey": {"type": "http", "scheme": "bearer", "description": "Dedicated account records key, never the model credential"}
+    },
+    "schemas": {
+      "Points": {
+        "type": "object", "required": ["code", "name", "total", "participation", "racer", "explorer"],
+        "properties": {
+          "code": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+          "name": {"type": "string"},
+          "total": {"type": "integer", "minimum": 0},
+          "participation": {"type": "integer", "minimum": 0},
+          "racer": {"type": "integer", "minimum": 0},
+          "explorer": {"type": "integer", "minimum": 0}
+        }
+      },
+      "Record": {
+        "type": "object", "required": ["id", "label", "visibility", "archived", "note", "browser", "claimable"],
+        "properties": {
+          "id": {"type": "string"},
+          "label": {"type": "string"},
+          "visibility": {"enum": ["public", "private"]},
+          "archived": {"type": "boolean"},
+          "note": {"type": "string"},
+          "browser": {"type": "boolean"},
+          "claimable": {"type": "boolean"},
+          "summary": {"type": "string"}
+        }
+      }
+    }
+  }
+}

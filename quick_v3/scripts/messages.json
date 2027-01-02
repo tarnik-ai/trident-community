@@ -1,0 +1,1148 @@
+{
+  "v5 需要完整安装，由管理员安装授权题源和已验收试卷": [
+    "v5 需要完整安裝，請管理員安裝授權題源和已驗收試卷",
+    "v5 requires a full installation with licensed sources and verified papers",
+    "v5 には許諾済みデータと検証済み試験を含む完全なインストールが必要です",
+    "v5에는 허가된 자료와 검증된 시험지가 포함된 전체 설치가 필요합니다"
+  ],
+  "作者名称无效或含隐私信息": [
+    "作者名稱無效或含隱私信息",
+    "Invalid or private author name",
+    "作者名が無効か個人情報を含みます",
+    "잘못된 작성자 이름 또는 개인정보"
+  ],
+  "数学": [
+    "數學",
+    "Math",
+    "数学",
+    "수학"
+  ],
+  "编程": [
+    "程式設計",
+    "Coding",
+    "プログラミング",
+    "코딩"
+  ],
+  "工具调用": [
+    "工具呼叫",
+    "Tool calling",
+    "ツール呼び出し",
+    "도구 호출"
+  ],
+  "题": [
+    "題",
+    "questions",
+    "問",
+    "문항"
+  ],
+  "请填写模型 API 的 HTTP 地址，不要在地址中填写密钥": [
+    "請填寫模型 API 的 HTTP 地址，不要在地址中填寫密鑰",
+    "Enter an HTTP model API URL without credentials",
+    "認証情報を含まないモデル API の HTTP URL を入力してください",
+    "인증 정보 없이 모델 API의 HTTP 주소를 입력하세요"
+  ],
+  "模型列表响应格式异常。请确认该端口提供 OpenAI 兼容 API，且返回 JSON。": [
+    "模型列表響應格式異常。請確認該端口提供 OpenAI 兼容 API，且返回 JSON。",
+    "Invalid model list response. Check for an OpenAI-compatible JSON API.",
+    "モデル一覧の応答が無効です。OpenAI 互換の JSON API を確認してください",
+    "모델 목록 응답 오류입니다. OpenAI 호환 JSON API인지 확인하세요"
+  ],
+  "请检查推理服务日志和 OpenAI 兼容接口设置。": [
+    "請檢查推理服務日誌和 OpenAI 兼容接口設置。",
+    "Check the inference logs and OpenAI-compatible API settings.",
+    "推論ログと OpenAI 互換 API 設定を確認してください。",
+    "추론 로그와 OpenAI 호환 API 설정을 확인하세요."
+  ],
+  "模型列表请求失败（HTTP": [
+    "模型列表請求失敗（HTTP",
+    "Model list request failed (HTTP",
+    "モデル一覧の取得に失敗しました（HTTP",
+    "모델 목록 요청 실패 (HTTP"
+  ],
+  "模型服务响应超时。请等待模型加载完成，或检查服务是否繁忙。": [
+    "模型服務響應超時。請等待模型加載完成，或檢查服務是否繁忙。",
+    "Model service timed out. Wait for loading or check server load.",
+    "応答がタイムアウトしました。読み込み完了を待つか負荷を確認してください。",
+    "시간이 초과되었습니다. 모델 로딩을 기다리거나 서버 부하를 확인하세요."
+  ],
+  "无法连接模型服务。请确认推理引擎已启动，并核对 HTTP/HTTPS 协议和监听端口。": [
+    "無法連接模型服務。請確認推理引擎已啟動，並核對 HTTP/HTTPS 協議和監聽端口。",
+    "Cannot reach model service. Check engine, HTTP/HTTPS and port.",
+    "モデルサービスに接続できません。エンジン、HTTP/HTTPS、ポートを確認してください。",
+    "모델 서비스에 연결할 수 없습니다. 엔진, HTTP/HTTPS 및 포트를 확인하세요."
+  ],
+  "模型列表格式异常。请确认 /v1/models 返回含模型 ID 的 data 数组。": [
+    "模型列表格式異常。請確認 /v1/models 返回含模型 ID 的 data 數組。",
+    "Invalid model list. Check that /v1/models returns a data array with model IDs.",
+    "/v1/models がモデル ID を含む data 配列を返すか確認してください。",
+    "/v1/models가 모델 ID가 포함된 data 배열을 반환하는지 확인하세요."
+  ],
+  "已连接服务，但模型列表为空。请先加载模型，再重新检测。": [
+    "已連接服務，但模型列表為空。請先加載模型，再重新檢測。",
+    "Connected but no models listed. Load a model and retry.",
+    "接続済みですがモデルがありません。読み込んでから再検出してください。",
+    "연결되었지만 모델이 없습니다. 모델을 로드하고 다시 검색하세요."
+  ],
+  "认证失败。请检查服务是否要求 API Key 或密钥是否正确。": [
+    "認證失敗。請檢查服務是否要求 API Key 或密鑰是否正確。",
+    "Authentication failed. Check the API key.",
+    "認証に失敗しました。API キーを確認してください。",
+    "인증 실패. API 키를 확인하세요."
+  ],
+  "访问被拒绝。请检查 API Key 权限和服务访问限制。": [
+    "訪問被拒絕。請檢查 API Key 權限和服務訪問限制。",
+    "Access denied. Check API key permissions and access restrictions.",
+    "アクセス拒否。API キー権限とアクセス制限を確認してください。",
+    "접근 거부. API 키 권한과 접근 제한을 확인하세요."
+  ],
+  "找不到模型列表。请确认端口正确，基础地址以 /v1 结尾。": [
+    "找不到模型列表。請確認端口正確，基礎地址以 /v1 結尾。",
+    "Model list not found. Check the port and make sure the base URL ends in /v1.",
+    "モデル一覧が見つかりません。ポートと URL 末尾の /v1 を確認してください。",
+    "모델 목록을 찾지 못했습니다. 포트와 기본 주소의 /v1을 확인하세요."
+  ],
+  "请求受到限制，请稍后重试。": [
+    "請求受到限制，請稍後重試。",
+    "Rate limited. Try again later.",
+    "リクエスト制限中です。後で再試行してください。",
+    "요청이 제한되었습니다. 나중에 다시 시도하세요."
+  ],
+  "服务暂不可用，请确认模型已加载完成。": [
+    "服務暫不可用，請確認模型已加載完成。",
+    "Service unavailable. Check model loading.",
+    "サービスを利用できません。読み込み状態を確認してください。",
+    "서비스를 사용할 수 없습니다. 모델 로딩을 확인하세요."
+  ],
+  "服务未列出指定的模型 ID。请核对名称，或清空模型 ID 后重新检测。": [
+    "服務未列出指定的模型 ID。請核對名稱，或清空模型 ID 後重新檢測。",
+    "Model ID not listed. Check the name or clear it and retry.",
+    "指定したモデル ID がありません。名前を確認するか空欄にして再検出してください。",
+    "모델 ID가 목록에 없습니다. 이름을 확인하거나 지우고 다시 검색하세요."
+  ],
+  "能力": [
+    "能力",
+    "Ability",
+    "能力評価",
+    "능력 평가"
+  ],
+  "秒": [
+    "秒",
+    "s",
+    "秒",
+    "초"
+  ],
+  "测速": [
+    "測速",
+    "Speed",
+    "速度測定",
+    "속도 측정"
+  ],
+  "工具调用 · BFCL": [
+    "工具調用 · BFCL",
+    "Tool use · BFCL",
+    "ツール使用 · BFCL",
+    "도구 사용 · BFCL"
+  ],
+  "仅测速": [
+    "僅測速",
+    "Speed only",
+    "速度のみ",
+    "속도만"
+  ],
+  "仅测能力": [
+    "僅測能力",
+    "Ability only",
+    "能力のみ",
+    "능력만 평가"
+  ],
+  "完整评测": [
+    "完整評測",
+    "Full benchmark",
+    "総合評価",
+    "전체 평가"
+  ],
+  "环境验收": [
+    "環境驗收",
+    "Environment check",
+    "環境チェック",
+    "환경 확인"
+  ],
+  "评测服务日志必须是可读取的普通文件": [
+    "評測服務日誌必須是可讀取的普通文件",
+    "A readable regular log file is required",
+    "読める通常ログファイルが必要です",
+    "읽을 수 있는 일반 로그 파일이 필요합니다"
+  ],
+  "请填写以 /v1 结尾的模型接口地址": [
+    "請填寫以 /v1 結尾的模型接口地址",
+    "Enter a model endpoint ending in /v1",
+    "末尾が /v1 のモデル URL を入力してください",
+    "/v1로 끝나는 모델 주소를 입력하세요"
+  ],
+  "在线模型必须使用 HTTPS，避免泄露密钥和请求内容": [
+    "在線模型必須使用 HTTPS，避免洩露密鑰和請求內容",
+    "Remote models require HTTPS to protect keys and requests",
+    "キーと通信を保護するためリモートモデルには HTTPS が必要です",
+    "키와 요청 보호를 위해 원격 모델에는 HTTPS가 필요합니다"
+  ],
+  "请只填写 API Key，不要加 Bearer 前缀或空格": [
+    "請只填寫 API Key，不要加 Bearer 前綴或空格",
+    "Enter only the API key without Bearer or spaces",
+    "Bearer や空白なしで API キーのみ入力してください",
+    "Bearer 또는 공백 없이 API 키만 입력하세요"
+  ],
+  "测试模式或场景无效": [
+    "測試模式或場景無效",
+    "Invalid mode or scenario",
+    "モードまたはシナリオが無効です",
+    "잘못된 모드 또는 시나리오"
+  ],
+  "请检查上下文、槽位、轮数和冷却设置": [
+    "請檢查上下文、槽位、輪數和冷卻設置",
+    "Check context, slots, rounds and cooldown",
+    "コンテキスト、スロット、ラウンド、待機時間を確認してください",
+    "컨텍스트, 슬롯, 라운드 및 대기 시간을 확인하세요"
+  ],
+  "新卷含受限题源，仅限本机回环模型服务": [
+    "新卷含受限題源，僅限本機迴環模型服務",
+    "Restricted questions require a local loopback endpoint",
+    "制限付き問題はローカルループバック接続専用です",
+    "제한된 문제는 로컬 루프백 연결만 허용합니다"
+  ],
+  "请填写不含本机路径或凭据的模型别名": [
+    "請填寫不含本機路徑或憑據的模型別名",
+    "Use an alias without local paths or credentials",
+    "ローカルパスや認証情報のないモデル名を入力してください",
+    "로컬 경로나 인증 정보가 없는 모델 별칭을 입력하세요"
+  ],
+  "可用上下文至少需要 2048 tokens": [
+    "可用上下文至少需要 2048 tokens",
+    "Context must be at least 2048 tokens",
+    "コンテキストは2048トークン以上必要です",
+    "컨텍스트는 최소 2048토큰이어야 합니다"
+  ],
+  "请从标签和备注中移除凭据、地址或本机路径": [
+    "請從標籤和備註中移除憑據、地址或本機路徑",
+    "Remove credentials, addresses and local paths from labels and notes",
+    "ラベルとメモから認証情報、アドレス、ローカルパスを削除してください",
+    "라벨과 메모에서 인증 정보, 주소, 로컬 경로를 삭제하세요"
+  ],
+  "请勿将 API Key 写入测试信息": [
+    "請勿將 API Key 寫入測試信息",
+    "Do not include API keys in test metadata",
+    "テスト情報に API キーを含めないでください",
+    "테스트 정보에 API 키를 입력하지 마세요"
+  ],
+  "轮": [
+    "輪",
+    "rounds",
+    "ラウンド",
+    "라운드"
+  ],
+  "已有测试正在运行": [
+    "已有測試正在運行",
+    "A test is already running",
+    "テスト実行中です",
+    "테스트가 이미 실행 중입니다"
+  ],
+  "场景": [
+    "場景",
+    "scenarios",
+    "シナリオ",
+    "시나리오"
+  ],
+  "冷却": [
+    "冷卻",
+    "Cooldown",
+    "待機",
+    "대기"
+  ],
+  "上下文": [
+    "上下文",
+    "Context",
+    "コンテキスト",
+    "컨텍스트"
+  ],
+  "GPU 编号必须是非负整数": [
+    "GPU 編號必須是非負整數",
+    "GPU index must be a non-negative integer",
+    "GPU 番号は非負の整数です",
+    "GPU 번호는 0 이상의 정수여야 합니다"
+  ],
+  "可用上下文": [
+    "可用上下文",
+    "Usable context",
+    "利用可能なコンテキスト",
+    "사용 가능한 컨텍스트"
+  ],
+  "环境验收已完成": [
+    "環境驗收已完成",
+    "Environment check complete",
+    "環境確認完了",
+    "환경 확인 완료"
+  ],
+  "轮间冷却": [
+    "輪間冷卻",
+    "Cooldown between rounds",
+    "ラウンド間待機",
+    "라운드 간 대기"
+  ],
+  "环境异常": [
+    "環境異常",
+    "Environment issue",
+    "環境エラー",
+    "환경 오류"
+  ],
+  "通过": [
+    "通過",
+    "Passed",
+    "合格",
+    "통과"
+  ],
+  "未通过": [
+    "未通過",
+    "Failed",
+    "不合格",
+    "실패"
+  ],
+  "短提示": [
+    "短提示",
+    "Short prompt",
+    "短いプロンプト",
+    "짧은 프롬프트"
+  ],
+  "固定编程题": [
+    "固定程式設計題",
+    "Fixed coding problem",
+    "固定プログラミング問題",
+    "고정 코딩 문제"
+  ],
+  "请选择 1–5": [
+    "請選擇 1–5",
+    "Choose 1–5",
+    "1～5 を選択してください",
+    "1~5 중 선택하세요"
+  ],
+  "界面语言": [
+    "介面語言",
+    "Interface language",
+    "表示言語",
+    "표시 언어"
+  ],
+  "位置参数": [
+    "位置參數",
+    "positional arguments",
+    "位置引数",
+    "위치 인수"
+  ],
+  "选项": [
+    "選項",
+    "options",
+    "オプション",
+    "옵션"
+  ],
+  "用法": [
+    "用法",
+    "usage",
+    "使い方",
+    "사용법"
+  ],
+  "默认值": [
+    "預設值",
+    "default",
+    "既定値",
+    "기본값"
+  ],
+  "错误": [
+    "錯誤",
+    "error",
+    "エラー",
+    "오류"
+  ],
+  "参数 {} 的值 {} 无效，可选 {}": [
+    "參數 {} 的值 {} 無效，可選 {}",
+    "Invalid value for {}: {} (choose from {})",
+    "{} の値 {} は無効です。選択肢: {}",
+    "{} 값 {}이(가) 잘못되었습니다. 선택 가능한 값: {}"
+  ],
+  "参数 {} 需要整数，收到 {}": [
+    "參數 {} 需要整數，收到 {}",
+    "{} requires an integer, got {}",
+    "{} には整数が必要です。入力値: {}",
+    "{}에는 정수가 필요합니다. 입력값: {}"
+  ],
+  "参数 {} 需要一个值": [
+    "參數 {} 需要一個值",
+    "{} requires a value",
+    "{} に値を指定してください",
+    "{} 값을 지정하세요"
+  ],
+  "无法识别的参数 {}": [
+    "無法識別的參數 {}",
+    "Unrecognized arguments: {}",
+    "不明な引数: {}",
+    "알 수 없는 인수: {}"
+  ],
+  "缺少必填参数 {}": [
+    "缺少必要參數 {}",
+    "Missing required arguments: {}",
+    "必須の引数がありません: {}",
+    "필수 인수 누락: {}"
+  ],
+  "显示帮助并退出": [
+    "顯示說明並結束",
+    "show this help message and exit",
+    "ヘルプを表示して終了",
+    "도움말을 표시하고 종료"
+  ],
+  "显示版本并退出": [
+    "顯示版本並結束",
+    "show version and exit",
+    "バージョンを表示して終了",
+    "버전을 표시하고 종료"
+  ],
+  "监听端口": [
+    "監聽連接埠",
+    "Listening port",
+    "待ち受けポート",
+    "수신 포트"
+  ],
+  "本机或 HTTPS 模型服务": [
+    "本機或 HTTPS 模型服務",
+    "Local or HTTPS model endpoint",
+    "ローカルまたは HTTPS のモデル接続先",
+    "로컬 또는 HTTPS 모델 주소"
+  ],
+  "被测模型 ID，单模型服务可省略": [
+    "受測模型 ID，單一模型服務可省略",
+    "Model ID (optional for single-model servers)",
+    "モデル ID（単一モデルの場合は省略可）",
+    "모델 ID(단일 모델 서버에서는 생략 가능)"
+  ],
+  "仅测速 / 环境检查 / 仅能力 / 全测": [
+    "僅測速 / 環境檢查 / 僅能力 / 完整測試",
+    "Speed / environment check / ability / full evaluation",
+    "速度のみ / 環境確認 / 能力のみ / 全評価",
+    "속도만 / 환경 확인 / 능력만 / 전체 평가"
+  ],
+  "测速场景": [
+    "測速場景",
+    "Speed scenario",
+    "速度テストのシナリオ",
+    "속도 테스트 시나리오"
+  ],
+  "上下文上限": [
+    "上下文上限",
+    "Context limit",
+    "コンテキスト上限",
+    "컨텍스트 한도"
+  ],
+  "测速轮数": [
+    "測速輪數",
+    "Speed rounds",
+    "速度テストの回数",
+    "속도 테스트 횟수"
+  ],
+  "测速轮数：1 标准（默认）、2 消抖动、3 压测": [
+    "測速輪數：1 標準（預設）、2 消抖動、3 壓測",
+    "Speed rounds: 1 standard (default), 2 reduce variability, 3 stress test",
+    "速度テスト回数：1 標準（既定）、2 ばらつき軽減、3 負荷テスト",
+    "속도 테스트 횟수: 1 표준(기본), 2 편차 완화, 3 부하 테스트"
+  ],
+  "能力轮数：1 标准（默认）、2 消抖动、3 压测": [
+    "能力輪數：1 標準（預設）、2 消抖動、3 壓測",
+    "Ability rounds: 1 standard (default), 2 reduce variability, 3 stress test",
+    "能力テスト回数：1 標準（既定）、2 ばらつき軽減、3 負荷テスト",
+    "능력 테스트 횟수: 1 표준(기본), 2 편차 완화, 3 부하 테스트"
+  ],
+  "轮间冷却秒数": [
+    "回合間冷卻秒數",
+    "Cooldown between rounds (seconds)",
+    "各回の待機時間（秒）",
+    "회차 간 대기 시간(초)"
+  ],
+  "前缀缓存槽数": [
+    "前綴快取槽數",
+    "Prefix cache slots",
+    "プレフィックスキャッシュのスロット数",
+    "접두사 캐시 슬롯 수"
+  ],
+  "预填充分块大小": [
+    "預填充分塊大小",
+    "Prefill chunk size",
+    "プリフィルのチャンクサイズ",
+    "프리필 청크 크기"
+  ],
+  "确认允许向远程模型发送评测请求": [
+    "確認允許向遠端模型傳送評測請求",
+    "Allow evaluation requests to a remote model",
+    "リモートモデルへの評価リクエストを許可",
+    "원격 모델로 평가 요청 전송 허용"
+  ],
+  "分块大小无效": [
+    "分塊大小無效",
+    "Invalid chunk size",
+    "チャンクサイズが無効です",
+    "잘못된 청크 크기"
+  ],
+  "远程模型请先核对服务地址及题目外发权限，再加 --allow-online": [
+    "遠端模型請先核對服務位址及題目外傳權限，再加 --allow-online",
+    "Verify the remote endpoint and permission to send questions, then add --allow-online",
+    "接続先と問題の外部送信権限を確認してから --allow-online を追加してください",
+    "원격 주소와 문제 전송 권한을 확인한 후 --allow-online을 추가하세요"
+  ],
+  "请用 --model 指定模型 ID": [
+    "請用 --model 指定模型 ID",
+    "Specify the model ID with --model",
+    "--model でモデル ID を指定してください",
+    "--model로 모델 ID를 지정하세요"
+  ],
+  "未检测到输入终端，不上传；结果文件保留在本机。": [
+    "未偵測到輸入終端機，不上傳；結果檔案保留在本機。",
+    "No input terminal. Upload skipped. Results remain local.",
+    "入力端末がないため送信しません。結果はローカルに残ります。",
+    "입력 터미널이 없어 업로드하지 않습니다. 결과는 로컬에 보관됩니다."
+  ],
+  "已跳过上传；结果文件保留在本机。": [
+    "已略過上傳；結果檔案保留在本機。",
+    "Upload skipped. Results remain local.",
+    "送信をスキップしました。結果はローカルに残ります。",
+    "업로드를 건너뛰었습니다. 결과는 로컬에 보관됩니다."
+  ],
+  "已提交平台排行榜：": [
+    "已提交平台排行榜：",
+    "Submitted to the leaderboard:",
+    "ランキングに送信しました:",
+    "순위표에 제출했습니다:"
+  ],
+  "已拒绝上传重定向（HTTP {}），请配置最终平台地址。结果文件保留在本机。": [
+    "已拒絕上傳重新導向（HTTP {}），請設定最終平台位址。結果檔案保留在本機。",
+    "Upload redirect rejected (HTTP {}). Configure the final platform URL. Results remain local.",
+    "転送を拒否しました（HTTP {}）。最終 URL を設定してください。結果はローカルに残ります。",
+    "업로드 리디렉션을 거부했습니다(HTTP {}). 최종 주소를 설정하세요. 결과는 로컬에 보관됩니다."
+  ],
+  "平台拒绝上传（HTTP {} {}）；结果文件保留在本机。": [
+    "平台拒絕上傳（HTTP {} {}）；結果檔案保留在本機。",
+    "Platform rejected the upload (HTTP {} {}). Results remain local.",
+    "送信が拒否されました（HTTP {} {}）。結果はローカルに残ります。",
+    "플랫폼이 업로드를 거부했습니다(HTTP {} {}). 결과는 로컬에 보관됩니다."
+  ],
+  "上传失败（{}）；结果文件保留在本机。": [
+    "上傳失敗（{}）；結果檔案保留在本機。",
+    "Upload failed ({}). Results remain local.",
+    "送信失敗（{}）。結果はローカルに残ります。",
+    "업로드 실패({}). 결과는 로컬에 보관됩니다."
+  ],
+  "请选择语言": ["請選擇語言","Choose a language","言語を選択してください","언어를 선택하세요"],
+  "第 {}/{} 轮": ["第 {}/{} 輪","Round {}/{}","第 {}/{} ラウンド","{}/{} 라운드"],
+  "短输入": ["短輸入","Short input","短い入力","짧은 입력"],
+  "{} 输入": ["{} 輸入","{} input","{} 入力","{} 입력"],
+  "首次测试": ["首次測試","First run","初回測定","첫 측정"],
+  "缓存重测": ["快取重測","Cache retest","キャッシュ再測定","캐시 재측정"],
+  "首字延迟": ["首字延遲","Time to first token","最初のトークンまでの時間","첫 토큰 지연 시간"],
+  "毫秒": ["毫秒","ms","ミリ秒","밀리초"],
+  "解码速度": ["解碼速度","Decoding speed","生成速度","디코딩 속도"],
+  "端到端": ["端到端","End-to-end speed","全体の処理速度","전체 처리 속도"],
+  "tokens/秒": ["tokens/秒","tokens/s","トークン/秒","토큰/초"],
+  "第{}/{}轮第{}/{}题": ["第{}/{}輪第{}/{}題","Round {}/{} Question {}/{}","第{}/{}ラウンド 第{}/{}問","{}/{}라운드 {}/{}문항"],
+  "模型请求{}": ["模型請求{}","Model request {}","モデルリクエスト{}","모델 요청 {}"],
+  "{}, 输入/输出{}/{} tokens 本次耗时{:.1f}秒": [
+    "{}, 輸入/輸出{}/{} tokens 本次耗時{:.1f}秒",
+    "{}, Input/output {}/{} tokens in {:.1f}s",
+    "{}、入力/出力{}/{} トークン 所要時間{:.1f}秒",
+    "{}, 입력/출력 {}/{} 토큰 소요 시간 {:.1f}초"
+  ],
+  "正常完成": ["正常完成","Completed","正常終了","정상 완료"],
+  "达到输出上限": ["達到輸出上限","Output limit reached","出力上限に到達","출력 한도 도달"],
+  "工具调用完成": ["工具呼叫完成","Tool call completed","ツール呼び出し完了","도구 호출 완료"],
+  "中断后用原命令加 {} 继续测速": ["中斷後用原命令加 {} 繼續測速","To resume the speed test, add {} to the original command","中断後は元のコマンドに {} を追加して測定を再開","중단되면 원래 명령에 {}을 추가해 속도 측정을 재개하세요"],
+  "测速结果已保存在本机": ["測速結果已儲存在本機","Speed results saved locally","速度測定結果を端末に保存しました","속도 측정 결과를 기기에 저장했습니다"],
+  "上传大小": ["上傳大小","Upload size","送信サイズ","업로드 크기"],
+  "是否上传并公开成绩？[Y/n] 按回车上传，输入 N 仅保存在本机，V 预览": ["是否上傳並公開成績？[Y/n] 按 Enter 上傳，輸入 N 僅儲存在本機，V 預覽","Upload and publish results? [Y/n] Enter to upload, N to keep local, V to preview","結果を送信して公開しますか？[Y/n] Enter で送信、N で端末にのみ保存、V でプレビュー","결과를 업로드하고 공개할까요? [Y/n] Enter로 업로드, N으로 기기에만 저장, V로 미리 보기"],
+  "是否向指定站点上传成绩？[y/N] 输入 Y 上传，按回车跳过，V 预览": ["是否向指定站點上傳成績？[y/N] 輸入 Y 上傳，按 Enter 跳過，V 預覽","Upload results to this site? [y/N] Y to upload, Enter to skip, V to preview","指定先に結果を送信しますか？[y/N] Y で送信、Enter でスキップ、V でプレビュー","지정한 사이트에 업로드할까요? [y/N] Y로 업로드, Enter로 건너뛰기, V로 미리 보기"],
+  "无法建立上传会话": ["無法建立上傳工作階段","Could not start an upload session","送信セッションを開始できません","업로드 세션을 시작할 수 없습니다"],
+  "平台拒绝接收成绩": ["平台拒絕接收成績","The site rejected the upload","サイトが結果を受け付けませんでした","사이트에서 업로드를 거부했습니다"],
+  "请检查网络或下载最新版脚本。结果已保存在本机，可在网站选择「导入 JSON」，无需重新测速。": ["請檢查網路或下載最新版腳本。結果已儲存在本機，可在網站選擇「匯入 JSON」，無需重新測速。","Check your connection or download the latest script. Use Import JSON on the site with the saved file. No retest needed.","接続を確認するか、最新版をダウンロードしてください。保存済みファイルをサイトの「JSON をインポート」で読み込めます。再測定は不要です。","연결을 확인하거나 최신 스크립트를 받으세요. 사이트에서 저장한 파일을 JSON으로 가져올 수 있습니다. 다시 측정할 필요가 없습니다."],
+  "上传结果未确认，请先在网站核对。文件已保存在本机。": ["上傳結果未確認，請先在網站核對。檔案已儲存在本機。","Upload unconfirmed. Check the site before retrying. The file is saved locally.","送信結果を確認できません。再送前にサイトを確認してください。ファイルは端末に保存済みです。","업로드 여부를 확인할 수 없습니다. 재시도 전에 사이트를 확인하세요. 파일은 기기에 저장되었습니다."],
+  "模型": ["模型","Model","モデル","모델"],
+  "引擎版本": ["引擎版本","Engine version","エンジンのバージョン","엔진 버전"],
+  "显存总量（GB）": ["顯示記憶體總量（GB）","Total GPU memory (GB)","合計 GPU メモリ（GB）","전체 GPU 메모리(GB)"],
+  "每张显卡的显存（GB）": ["每張顯示卡的記憶體（GB）","Memory per GPU (GB)","GPU ごとのメモリ（GB）","GPU당 메모리(GB)"],
+  "处理器": ["處理器","Processor","プロセッサ","프로세서"],
+  "内存（GB）": ["記憶體（GB）","Memory (GB)","メモリ（GB）","메모리(GB)"],
+  "显卡数量": ["顯示卡數量","GPU count","GPU 数","GPU 수"],
+  "显卡驱动": ["顯示卡驅動程式","GPU driver","GPU ドライバー","GPU 드라이버"],
+  "显卡功耗上限（W）": ["顯示卡功耗上限（W）","GPU power limit (W)","GPU 電力上限（W）","GPU 전력 한도(W)"],
+  "缓存格式": ["快取格式","Cache format","キャッシュ形式","캐시 형식"],
+  "可用接口": ["可用介面","Available APIs","利用可能な API","사용 가능한 API"],
+  "答题接口": ["答題介面","Exam API","解答用 API","응답 API"],
+  "每题最多输出 {} tokens": ["每題最多輸出 {} tokens","Up to {} output tokens per question","1問の出力上限は {} トークン","문항당 최대 출력 {} 토큰"],
+  "复核": ["複核","Review","再審査","재검토"],
+  "关": ["關","Off","オフ","꺼짐"],
+  "基础工具调用": ["基礎工具呼叫","Basic tool calls","基本ツール呼び出し","기본 도구 호출"],
+  "并行工具调用": ["平行工具呼叫","Parallel tool calls","並列ツール呼び出し","병렬 도구 호출"],
+  "多轮工具调用": ["多輪工具呼叫","Multi-turn tool calls","複数ターンのツール呼び出し","다중 턴 도구 호출"],
+  "终端操作": ["終端機操作","Terminal tasks","端末操作","터미널 작업"],
+  "单题输出上限（token）": ["單題輸出上限（token）","Output limit per question (tokens)","1問の出力上限（トークン）","문항당 출력 한도(토큰)"],
+  "用 JSON 显示命令行参数说明": ["用 JSON 顯示命令列參數說明","Show command options as JSON","コマンド設定を JSON で表示","명령 옵션을 JSON으로 표시"],
+  "评分站返回的数据无效，请检查站点地址或更新脚本。": ["評分站傳回的資料無效，請檢查站點位址或更新腳本。","The grading site sent invalid data. Check its address or update the script.","採点サイトの応答が無効です。アドレスを確認するかスクリプトを更新してください。","채점 사이트 응답이 잘못되었습니다. 주소를 확인하거나 스크립트를 업데이트하세요."],
+  "评分站连接失败（HTTP {}），请检查站点地址和访问权限。": ["評分站連線失敗（HTTP {}），請檢查站點位址和存取權限。","Grading site request failed (HTTP {}). Check the address and permissions.","採点サイトに接続できません（HTTP {}）。アドレスと権限を確認してください。","채점 사이트 연결 실패(HTTP {}). 주소와 접근 권한을 확인하세요."],
+  "模型请求失败（HTTP {}），请检查服务地址、密钥和模型状态。": ["模型請求失敗（HTTP {}），請檢查服務位址、金鑰和模型狀態。","Model request failed (HTTP {}). Check the endpoint, key and model status.","モデル要求失敗（HTTP {}）。接続先、キー、モデルの状態を確認してください。","모델 요청 실패(HTTP {}). 서비스 주소, 키, 모델 상태를 확인하세요."],
+  "请使用 HTTPS 站点地址或本机地址。": ["請使用 HTTPS 站點位址或本機位址。","Use an HTTPS site or a local address.","HTTPS サイトまたはローカルアドレスを指定してください。","HTTPS 사이트 또는 로컬 주소를 사용하세요."],
+  "请检查评分站授权码（TRIDENT_STATION_CODE）。": ["請檢查評分站授權碼（TRIDENT_STATION_CODE）。","Check the station code (TRIDENT_STATION_CODE).","採点サーバーの認証コード（TRIDENT_STATION_CODE）を確認してください。","채점 서버 인증 코드(TRIDENT_STATION_CODE)를 확인하세요."],
+  "请为能力评测选择试卷、分项或答题接口。": ["請為能力評測選擇試卷、分項或答題介面。","Paper, section and exam API options require an ability or full test.","試験、分野、解答用 API は能力評価か総合評価で指定してください。","시험지, 분야, 응답 API는 능력 또는 전체 평가에서 지정하세요."],
+  "输入 token 数无效，请检查模型服务的用量统计。": ["輸入 token 數無效，請檢查模型服務的用量統計。","Invalid input token count. Check the model service usage data.","入力トークン数が無効です。モデルの使用量を確認してください。","입력 토큰 수가 잘못되었습니다. 모델 사용량을 확인하세요."],
+  "模型返回的计时或用量无效，请检查推理服务。": ["模型傳回的計時或用量無效，請檢查推論服務。","The model returned invalid timing or usage data. Check the inference service.","計測時間または使用量が無効です。推論サービスを確認してください。","시간 또는 사용량이 잘못되었습니다. 추론 서비스를 확인하세요."],
+  "评分站未确认发布，请在网站核对成绩。": ["評分站未確認發佈，請在網站核對成績。","Publication unconfirmed. Check your results on the site.","公開を確認できません。サイトで結果を確認してください。","공개 여부를 확인할 수 없습니다. 사이트에서 결과를 확인하세요."],
+  "评分站拒绝发布（HTTP {}），交卷回执已保存在本机。": ["評分站拒絕發佈（HTTP {}），交卷回執已儲存在本機。","Publication rejected (HTTP {}). Your exam receipt is saved locally.","公開が拒否されました（HTTP {}）。受領証は端末に保存済みです。","공개 거부(HTTP {}). 제출 확인서는 기기에 저장되었습니다."],
+  "{} 个测速样本": ["{} 個測速樣本", "{} speed samples", "速度測定サンプル {} 件", "속도 측정 표본 {}개"],
+  "第 {} 轮显卡采样不完整": ["第 {} 輪顯示卡取樣不完整", "Incomplete GPU sampling in round {}", "第 {} ラウンドの GPU 計測が不完全です", "{}라운드 GPU 측정이 불완전합니다"],
+  "模型正在回答": ["模型正在回答", "Generating", "回答を生成中", "답변 생성 중"],
+  "已安装 Tarnik AI": ["已安裝 Tarnik AI","Installed Tarnik AI","Tarnik AI をインストールしました","Tarnik AI 설치 완료"],
+  "运行 python3 -m trident.vps --help 查看用法。能力评测使用评分站的授权题源。": ["執行 python3 -m trident.vps --help 查看用法。能力評測使用評分站的授權題源。","Run python3 -m trident.vps --help for instructions. Exams use licensed sources on the grading site.","使い方は python3 -m trident.vps --help で確認できます。試験には許諾済みの問題を使用します。","python3 -m trident.vps --help 로 사용법을 확인하세요. 시험은 채점 서버에서 허가된 문제를 사용합니다."],
+  "工作目录：": [
+    "工作目錄：",
+    "Working directory:",
+    "作業ディレクトリ:",
+    "작업 디렉터리:"
+  ],
+  "全场景顺序测试": [
+    "依序測試所有情境",
+    "Run all scenarios in sequence",
+    "全シナリオを順に実行",
+    "모든 시나리오 순차 실행"
+  ],
+  "OpenAI 兼容接口": [
+    "OpenAI 相容介面",
+    "OpenAI-compatible endpoint",
+    "OpenAI 互換エンドポイント",
+    "OpenAI 호환 주소"
+  ],
+  "引擎及版本": [
+    "引擎及版本",
+    "Engine and version",
+    "エンジンとバージョン",
+    "엔진 및 버전"
+  ],
+  "显卡及数量": [
+    "顯示卡及數量",
+    "GPU model and count",
+    "GPU の型番と枚数",
+    "GPU 모델 및 개수"
+  ],
+  "量化": [
+    "量化",
+    "Quantization",
+    "量子化",
+    "양자화"
+  ],
+  "模型 ID": [
+    "模型 ID",
+    "Model ID",
+    "モデル ID",
+    "모델 ID"
+  ],
+  "预填充": [
+    "預填充",
+    "Prefill",
+    "プリフィル",
+    "프리필"
+  ],
+  "解码": [
+    "解碼",
+    "Decode",
+    "デコード",
+    "디코딩"
+  ],
+  "通用混合": [
+    "通用混合",
+    "Mixed general tasks",
+    "汎用タスクの混合",
+    "일반 혼합 작업"
+  ],
+  "代码解码": [
+    "程式碼解碼",
+    "Code decoding",
+    "コードのデコード",
+    "코드 디코딩"
+  ],
+  "结构化数据": [
+    "結構化資料",
+    "Structured data",
+    "構造化データ",
+    "구조화 데이터"
+  ],
+  "散文与深度回答": [
+    "散文與深度回答",
+    "Prose and in-depth answers",
+    "散文と詳しい回答",
+    "산문 및 심층 답변"
+  ],
+  "技术文档分析": [
+    "技術文件分析",
+    "Technical document analysis",
+    "技術文書の分析",
+    "기술 문서 분석"
+  ],
+  "数理逻辑": [
+    "數理邏輯",
+    "Mathematical logic",
+    "数理論理",
+    "수리 논리"
+  ],
+  "{} 无效": [
+    "{} 無效",
+    "Invalid {}",
+    "{} が無効です",
+    "잘못된 {}"
+  ],
+  "无效整数 {}": [
+    "無效整數 {}",
+    "Invalid integer: {}",
+    "無効な整数: {}",
+    "잘못된 정수: {}"
+  ],
+  "提交者": [
+    "提交者",
+    "Submitter",
+    "提出者",
+    "제출자"
+  ],
+  "本次标签": [
+    "本次標籤",
+    "Run label",
+    "実行ラベル",
+    "실행 이름"
+  ],
+  "备注": [
+    "備註",
+    "Notes",
+    "備考",
+    "메모"
+  ],
+  "输入已结束": [
+    "輸入已結束",
+    "End of input",
+    "入力が終了しました",
+    "입력이 끝났습니다"
+  ],
+  "找不到文件或目录": [
+    "找不到檔案或目錄",
+    "File or directory not found",
+    "ファイルまたはディレクトリが見つかりません",
+    "파일 또는 디렉터리를 찾을 수 없습니다"
+  ],
+  "访问被拒绝": [
+    "存取被拒絕",
+    "Permission denied",
+    "アクセスが拒否されました",
+    "접근이 거부되었습니다"
+  ],
+  "路径指向目录": [
+    "路徑指向目錄",
+    "Expected a file, got a directory",
+    "ファイルではなくディレクトリです",
+    "파일이 아닌 디렉터리입니다"
+  ],
+  "文件已存在": [
+    "檔案已存在",
+    "File already exists",
+    "ファイルは既に存在します",
+    "파일이 이미 존재합니다"
+  ],
+  "模型响应无效": ["模型回應無效", "Invalid model response", "モデル応答が無効です", "잘못된 모델 응답입니다"],
+  "测速缺少有效的 token 计数，未重复发送请求": ["測速缺少有效的 token 計數，未重複傳送請求", "Missing token counts. The request was not repeated.", "トークン数が無効です。再送していません。", "유효한 토큰 수가 없어 요청을 반복하지 않았습니다."],
+  "输出超过测速上限": ["輸出超過測速上限", "Output exceeded the speed test limit", "出力が速度テストの上限を超えました", "출력이 속도 테스트 한도를 초과했습니다"],
+  "模型响应为空": [
+    "模型回應為空",
+    "Empty completion",
+    "空の応答です",
+    "빈 응답입니다"
+  ],
+  "缓存计数与用量不符": [
+    "快取計數與用量不符",
+    "Cache counts do not match usage",
+    "キャッシュ数が使用量と一致しません",
+    "캐시 수가 사용량과 일치하지 않습니다"
+  ],
+  "缓存计数无效": [
+    "快取計數無效",
+    "Invalid cache count",
+    "キャッシュ数が無効です",
+    "잘못된 캐시 수"
+  ],
+  "流式响应出错": [
+    "串流回應出錯",
+    "Streaming response error",
+    "ストリーム応答エラー",
+    "스트리밍 응답 오류"
+  ],
+  "无效的 SSE 事件": [
+    "無效的 SSE 事件",
+    "Invalid SSE event",
+    "無効な SSE イベント",
+    "잘못된 SSE 이벤트"
+  ],
+  "无效的 SSE 文本": [
+    "無效的 SSE 文字",
+    "Invalid SSE text",
+    "無効な SSE テキスト",
+    "잘못된 SSE 텍스트"
+  ],
+  "无效的 SSE {}": [
+    "無效的 SSE {}",
+    "Invalid SSE {}",
+    "無効な SSE {}",
+    "잘못된 SSE {}"
+  ],
+  "流式响应缺少 [DONE]，可能已截断": [
+    "串流回應缺少 [DONE]，可能已截斷",
+    "Missing [DONE]. Stream may be truncated.",
+    "[DONE] がありません。ストリームが途中で切れた可能性があります",
+    "[DONE]이 없습니다. 스트림이 잘렸을 수 있습니다"
+  ],
+  "流式响应缺少结束原因": [
+    "串流回應缺少結束原因",
+    "Missing stream finish reason",
+    "ストリームの終了理由がありません",
+    "스트림 종료 사유가 없습니다"
+  ],
+  "未取得唯一缓存计数，请检查引擎日志及并发请求": [
+    "未取得唯一快取計數，請檢查引擎日誌及並行請求",
+    "No unique cache count. Check engine logs and concurrent requests.",
+    "キャッシュ数を特定できません。エンジンログと同時リクエストを確認してください",
+    "캐시 수를 특정할 수 없습니다. 엔진 로그와 동시 요청을 확인하세요"
+  ],
+  "{} 实际请求超出配置窗口，请检查分词器和服务上下文": [
+    "{} 實際請求超出設定視窗，請檢查分詞器和服務上下文",
+    "{} exceeds the configured window. Check tokenizer and server context.",
+    "{} が設定上限を超えました。トークナイザーとサーバーのコンテキストを確認してください",
+    "{} 요청이 설정 한도를 초과합니다. 토크나이저와 서버 컨텍스트를 확인하세요"
+  ],
+  "{} 重测输入 token 数不一致": [
+    "{} 重測輸入 token 數不一致",
+    "{} input token count changed on repeat",
+    "{} 再測定時の入力トークン数が異なります",
+    "{} 재측정 입력 토큰 수가 다릅니다"
+  ],
+  "评分容器退出 {}，见 {}": [
+    "評分容器結束代碼 {}，請參閱 {}",
+    "Grader container exited with code {}. See {}",
+    "採点コンテナがコード {} で終了しました。参照: {}",
+    "채점 컨테이너 종료 코드 {}. 로그: {}"
+  ],
+  "{} 样本不完整": [
+    "{} 樣本不完整",
+    "{} samples incomplete",
+    "{} のサンプルが不足しています",
+    "{} 샘플이 불완전합니다"
+  ],
+  "{} API 失败": [
+    "{} API 失敗",
+    "{} API failed",
+    "{} API が失敗しました",
+    "{} API 실패"
+  ],
+  "进一步保护隐私 · 仅探测模型 ID，跳过扩展遥测与硬件采样": [
+    "進一步保護隱私 · 僅探測模型 ID，跳過擴充套件遙測與硬體取樣",
+    "Extra privacy · Detect only model IDs, skip extended telemetry and hardware sampling",
+    "プライバシー保護 · モデル ID のみ検出し、追加情報とハードウェア計測を省略",
+    "추가 개인정보 보호 · 모델 ID만 확인하고 추가 정보와 하드웨어 측정 생략"
+  ],
+  "标签": [
+    "標籤",
+    "Label",
+    "ラベル",
+    "라벨"
+  ],
+  "保存": [
+    "儲存",
+    "Save",
+    "保存",
+    "저장"
+  ],
+  "由 AI 裁判复核未通过的题目": [
+    "由 AI 裁判複核未通過的題目",
+    "Have the AI judge review failed answers",
+    "不合格の回答を AI 審査員が再評価する",
+    "AI 심판이 통과하지 못한 답변을 재검토"
+  ],
+  "采样": [
+    "採樣",
+    "Sampling",
+    "サンプリング",
+    "샘플링"
+  ],
+  "思考预算": [
+    "思考預算",
+    "Thinking budget",
+    "思考の上限",
+    "사고 예산"
+  ],
+  "连接模型": [
+    "連接模型",
+    "Connect to a model",
+    "モデルに接続",
+    "모델 연결"
+  ],
+  "引擎启动命令（选填）": [
+    "引擎啟動命令（選填）",
+    "Engine launch command (optional)",
+    "エンジン起動コマンド（任意）",
+    "엔진 시작 명령(선택)"
+  ],
+  "跳过显卡探测及运行采样": [
+    "跳過顯卡探測及運行採樣",
+    "Skip GPU detection and runtime sampling",
+    "GPU 検出と実行時のサンプリングをスキップ",
+    "GPU 감지 및 실행 중 샘플링 건너뛰기"
+  ],
+  "引擎": [
+    "引擎",
+    "Engine",
+    "エンジン",
+    "엔진"
+  ],
+  "显卡": [
+    "顯示卡",
+    "GPU",
+    "GPU",
+    "GPU"
+  ],
+  "排行榜记录标题": [
+    "排行榜記錄標題",
+    "Leaderboard entry title",
+    "ランキングの記録タイトル",
+    "순위표 기록 제목"
+  ],
+  "备注（选填）": [
+    "備註（選填）",
+    "Notes (optional)",
+    "メモ（任意）",
+    "메모(선택)"
+  ],
+  "选择测试范围": [
+    "選擇測試範圍",
+    "Choose test scope",
+    "テスト範囲を選択",
+    "테스트 범위 선택"
+  ],
+  "模式": [
+    "模式",
+    "Mode",
+    "モード",
+    "모드"
+  ],
+  "完整评测（速度 + 能力）": [
+    "完整評測（速度 + 能力）",
+    "Full evaluation (speed + capability)",
+    "総合評価（速度＋能力）",
+    "전체 평가(속도 + 능력)"
+  ],
+  "环境验收（Smoke）": [
+    "環境驗收（Smoke）",
+    "Environment check (smoke test)",
+    "環境確認（スモークテスト）",
+    "환경 확인(스모크 테스트)"
+  ],
+  "能力试卷": [
+    "能力試卷",
+    "Ability paper",
+    "能力試験",
+    "능력 시험지"
+  ],
+  "警告：输出上限较低，答案可能被截断并判错。": [
+    "警告：輸出上限較低，答案可能被截斷並判錯。",
+    "Warning. A low output limit can cut answers short and cause them to be marked wrong.",
+    "警告：出力上限が低いため、回答が途中で切れ、誤答と判定される場合があります。",
+    "경고: 출력 한도가 낮아 답변이 잘리고 오답으로 처리될 수 있습니다."
+  ],
+  "测速上限固定：常规 384 token，固定编程题 512 token。": [
+    "測速上限固定：一般請求 384 token，固定程式設計題 512 token。",
+    "Speed tests use fixed limits of 384 tokens for regular requests and 512 for the fixed coding task.",
+    "速度テストの上限は通常 384 トークン、固定プログラミング課題では 512 トークンです。",
+    "속도 테스트의 출력 한도는 일반 요청 384토큰, 고정 코딩 문제 512토큰입니다."
+  ],
+  "查看 GitHub 问题草稿（未发送）": ["查看 GitHub 問題草稿（未傳送）", "Review GitHub issue draft (not sent)", "GitHub Issue の下書きを確認（未送信）", "GitHub 이슈 초안 확인(미전송)"],
+  "无法核验配置，仅自己可见，不入榜、不发分。": ["無法核驗設定，僅自己可見，不入榜、不發分。", "Configuration unverified. Private result, no ranking or credits.", "設定を確認できません。非公開で、ランキングやポイントの対象外です。", "설정을 확인할 수 없어 비공개로 저장됩니다. 순위나 포인트에 반영되지 않습니다."],
+  "峰值解码": ["峰值解碼", "Peak decode", "最大デコード速度", "최고 디코딩 속도"],
+  "峰值预填充": ["峰值預填充", "Peak prefill", "最大プリフィル速度", "최고 프리필 속도"],
+  "综合推理": ["綜合推理", "General reasoning", "総合推論", "종합 추론"],
+  "Agent 执行": ["Agent 執行", "Agent execution", "エージェント実行", "에이전트 실행"],
+  "分项仅自动评分，不上榜，不调用 AI 裁判。": [
+    "分項僅自動評分，不上榜，不呼叫 AI 裁判。",
+    "Sections use automatic scoring only, without ranking or AI review.",
+    "分野別は自動採点のみで、ランキングやAI審査の対象外です。",
+    "개별 분야는 자동 채점만 하며 순위 및 AI 심사에서 제외됩니다."
+  ],
+  "能力智能测试场景": [
+    "能力智慧測試場景",
+    "Ability test scenario",
+    "能力テストのシナリオ",
+    "능력 테스트 시나리오"
+  ],
+  "整卷·含以下全部五类": [
+    "整卷·含以下全部五類",
+    "Full paper · all five categories below",
+    "全問・以下の5分野すべて",
+    "전체 시험 · 아래 5개 분야 모두"
+  ],
+  "综合与数学": [
+    "綜合與數學",
+    "General and math",
+    "総合と数学",
+    "종합 및 수학"
+  ],
+  "卷别": [
+    "卷別",
+    "Edition",
+    "問題冊子",
+    "시험지"
+  ],
+  "A 卷（默认）": [
+    "A 卷（默認）",
+    "Set A (default)",
+    "A 版（既定）",
+    "A형(기본값)"
+  ],
+  "B 卷（复测）": [
+    "B 卷（複測）",
+    "Set B (retest)",
+    "B 版（再テスト）",
+    "B형(재시험)"
+  ],
+  "轮间冷却显卡降温": [
+    "輪間冷卻顯示卡降溫",
+    "GPU cooling between rounds",
+    "ラウンド間のGPU冷却",
+    "라운드 간 GPU 냉각"
+  ],
+  "单题输出最大token数": [
+    "單題輸出最大token數",
+    "Maximum output tokens per question",
+    "1問あたりの最大出力トークン数",
+    "문항별 최대 출력 토큰 수"
+  ],
+  "取消": [
+    "取消",
+    "Cancel",
+    "キャンセル",
+    "취소"
+  ],
+  "能力评分环境未就绪，当前可仅测速。": [
+    "能力評分環境未就緒，當前可僅測速。",
+    "Capability scoring is unavailable. Only speed tests can run.",
+    "能力評価の採点環境が未準備のため、速度テストのみ実行できます。",
+    "능력 평가 채점 환경이 준비되지 않아 속도 테스트만 가능합니다."
+  ],
+  "开": [
+    "開",
+    "On",
+    "オン",
+    "켜짐"
+  ],
+  "未知": [
+    "未知",
+    "Unknown",
+    "不明",
+    "알 수 없음"
+  ],
+  "按回车使用默认值 {}": [
+    "按 Enter 使用預設值 {}",
+    "Press Enter for the default ({})",
+    "Enter で既定値 {} を使用",
+    "Enter를 누르면 기본값 {} 사용"
+  ],
+  "按回车跳过": [
+    "按 Enter 略過",
+    "Press Enter to skip",
+    "Enter でスキップ",
+    "Enter를 누르면 건너뜀"
+  ],
+  "按回车开始，输入 N 取消": [
+    "按 Enter 開始，輸入 N 取消",
+    "Enter to start, N to cancel",
+    "Enter で開始、N でキャンセル",
+    "Enter로 시작, N으로 취소"
+  ],
+  "输入 Y 确认，回车取消": [
+    "輸入 Y 確認，按 Enter 取消",
+    "Y to confirm, Enter to cancel",
+    "Y で確認、Enter でキャンセル",
+    "Y로 확인, Enter로 취소"
+  ],
+  "正在检测模型、引擎和硬件（最多 4 次短请求）…": [
+    "正在偵測模型、引擎和硬體（最多 4 次短請求）…",
+    "Checking model, engine and hardware (up to 4 short requests)…",
+    "モデル・エンジン・機器を確認中（最大 4 回の短いリクエスト）…",
+    "모델, 엔진, 하드웨어 확인 중 (짧은 요청 최대 4회)…"
+  ],
+  "测试上下文（2K–{}）": [
+    "測試上下文（2K–{}）",
+    "Test context (2K–{})",
+    "テストのコンテキスト長（2K–{}）",
+    "테스트 컨텍스트 (2K–{})"
+  ],
+  "按回车使用引擎报告的最大上下文 {}，或输入自定义值": [
+    "按 Enter 使用引擎回報的最大上下文 {}，或輸入自訂值",
+    "Press Enter for the engine maximum ({}) or enter another value",
+    "Enter でエンジンの最大値 {} を使用、または値を入力",
+    "Enter로 엔진 최대값 {} 사용 또는 직접 입력"
+  ],
+  "未检测到上下文上限": [
+    "未偵測到上下文上限",
+    "Context limit unknown",
+    "上限を検出できません",
+    "컨텍스트 한도 미확인"
+  ],
+  "未探测到上下文。自动按 2048 测速，手动上限无法核验。": [
+    "未偵測到上下文。自動以 2048 測速，無法核驗手動上限。",
+    "Context limit unknown. Speed tests default to 2048. A custom limit cannot be verified.",
+    "コンテキスト上限は不明です。速度テストの既定値は 2048 です。手動の上限は検証できません。",
+    "컨텍스트 한도를 찾지 못했습니다. 기본값은 2048이며 수동 한도는 검증할 수 없습니다."
+  ],
+  "公开评分与投稿地址": [
+    "公開評分與投稿網址",
+    "Public grading and submission URL",
+    "公開採点と投稿の URL",
+    "공개 채점 및 제출 URL"
+  ],
+  "已连接 {} · {} 套试卷可用": [
+    "已連線 {} · {} 套試卷可用",
+    "Connected to {} · {} papers available",
+    "{} に接続 · {} 試験を利用可能",
+    "{} 연결됨 · 시험지 {}개 사용 가능"
+  ],
+  "评分站暂无可用试卷，仍可测速。": [
+    "評分站暫無可用試卷，仍可測速。",
+    "No papers available. Speed testing is still available.",
+    "現在利用できる試験はありません。速度テストは可能です。",
+    "사용 가능한 시험지가 없습니다. 속도 테스트는 가능합니다."
+  ],
+  "评分站接收配置和逐题作答。成绩发布另行确认。": [
+    "評分站接收設定與逐題作答。成績發佈另行確認。",
+    "Settings and answers go to the grader. Publishing is optional.",
+    "設定と各回答は採点サーバーに送ります。結果の公開は任意です。",
+    "설정과 답변은 채점 서버에 전송됩니다. 결과 공개는 선택 사항입니다."
+  ],
+  "指令遵循": ["指令遵循","Instruction following","指示への追従","지시 이행"],
+  "综合知识": ["綜合知識","General knowledge","一般知識","일반 지식"],
+  "科学推理": ["科學推理","Scientific reasoning","科学的推論","과학 추론"],
+  "请检查 {} 的填写内容。": ["請檢查 {} 的填寫內容。","Check the value for {}.","{} の入力内容を確認してください。","{} 입력값을 확인하세요."],
+  "上下文长度无效，请输入 32K 或 32768 这样的数值。": ["上下文長度無效，請輸入 32K 或 32768 之類的數值。","Enter a context length such as 32K or 32768.","コンテキスト長は 32K や 32768 のように入力してください。","컨텍스트 길이를 32K 또는 32768 형식으로 입력하세요."],
+  "无法访问网络，请检查连接和服务地址。": ["無法存取網路，請檢查連線和服務位址。","Check your network connection and the service address.","ネットワーク接続とサービスのアドレスを確認してください。","네트워크 연결과 서비스 주소를 확인하세요."],
+  "文件操作失败，请检查目录权限和剩余空间。": ["檔案操作失敗，請檢查目錄權限與剩餘空間。","File operation failed. Check permissions and free space.","ファイル操作に失敗しました。権限と空き容量を確認してください。","파일 작업에 실패했습니다. 권한 및 남은 공간을 확인하세요."],
+  "不能同时使用 {} 和 {}": ["無法同時使用 {} 和 {}","Cannot combine {} and {}","{} と {} は併用できません","{} 및 {} 옵션을 동시에 사용할 수 없습니다"],
+  "题目": [
+    "題目",
+    "Question",
+    "問題",
+    "문항"
+  ],
+  "确认连接这个远程模型服务？": [
+    "確認連線至這個遠端模型服務？",
+    "Connect to this remote model service?",
+    "このリモートモデルに接続しますか？",
+    "이 원격 모델 서비스에 연결할까요?"
+  ]
+}

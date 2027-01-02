@@ -1,0 +1,582 @@
+{
+  "system": {
+    "general": "You are a helpful assistant.",
+    "code": "You are an expert systems programmer and computer scientist. Write clean, idiomatic, high-performance, and syntactically complete code with thorough edge-case handling, full type annotations, and proper indentation. Avoid placeholder comments or unfinished stubs.",
+    "structured": "You are an automated backend service that strictly outputs valid, parseable JSON conforming to RFC 8259. Do NOT wrap output in markdown fences. Output ONLY the raw JSON object with complete fields and valid types.",
+    "prose": "You are a distinguished essayist, historian, and philosopher. Compose deep, eloquent, coherent essays with historical nuance, conceptual depth, and lucid argumentation.",
+    "prefill_16k": "You are an expert technical documentation analyst. Read the long technical specification below carefully and provide a rigorous, comprehensive response to the verification questions at the end.",
+    "reasoning": "You are an expert mathematician and logic theorist. You must think step by step, explicitly detailing every deduction, intermediate lemma, verification step, and edge case analysis before reaching your final conclusion."
+  },
+  "questions": {
+    "general": [
+      "Based on the words above, write a short philosophical essay discussing the meaning of existence, the nature of consciousness, and humanity's place in the universe. Use clear, coherent sentences."
+    ],
+    "code": [
+      "Implement a high-concurrency LRU Cache with TTL (Time-To-Live) expiration in Python using a doubly linked list, hash map, and threading.RLock. Provide full get, put, evict, and cleanup methods along with unit test assertions and comprehensive docstrings.",
+      "Write a complete recursive descent Abstract Syntax Tree (AST) parser and expression evaluator in Python. Support binary operators (+, -, *, /, ^), unary negation, parenthesis grouping, operator precedence, and variable symbol tables with detailed syntax error reporting.",
+      "Implement a Red-Black Tree in Python from scratch with complete node color balance invariants, insertion rebalancing with left and right rotations, search, and in-order traversal generator with ASCII tree visualization helper methods.",
+      "Implement an asynchronous worker pool with token bucket rate limiting and exponential backoff retry in Python asyncio. Include graceful shutdown, task cancellation handling, and queue backpressure."
+    ],
+    "structured": [
+      "Generate a detailed cloud Kubernetes cluster telemetry status report in valid JSON. The object must contain cluster_id, region, node_count, nodes array (each with node_id, status, cpu_metrics {usage_pct, load_avg}, memory_metrics {total_gb, used_gb}, pods array with pod_name, status, restart_count, latency_ms {p50, p90, p99}) and overall health_score.",
+      "Output a comprehensive enterprise supply chain purchase order fulfillment record in valid JSON. Include order_id, customer_info {id, tier, billing_address}, line_items array (sku, description, quantity, unit_price, tax_pct, fulfillment_status), payment_audit {gateway, transaction_id, status, fee}, and timeline events with timestamps.",
+      "Create an AI inference benchmark experiment record in valid JSON with fields: benchmark_id, model_metadata {name, architecture, parameter_count_b, quantization}, hardware {gpu_model, vram_gb, driver_version}, performance_matrix array containing concurrency, prompt_tokens, output_tokens, ttft_ms, decode_tps, and memory_bandwidth_pct."
+    ],
+    "prose": [
+      "Examine the intellectual and epistemological shifts brought about by the invention of the movable type printing press in Renaissance Europe, comparing its historical trajectory to the societal ramifications of modern generative artificial intelligence.",
+      "Discuss the metaphysical and physical implications of thermodynamic entropy, the arrow of time, and information theory according to Ludwig Boltzmann and Claude Shannon. Analyze whether biological evolution and computation represent localized entropy reversals.",
+      "Analyze Thomas Kuhn's theory of scientific revolutions and paradigm shifts. Explore how anomalous empirical observations accumulate within 'normal science' to precipitate crises, incommensurability, and eventual scientific paradigm replacement."
+    ],
+    "reasoning": [
+      "Solve the following mathematical puzzle with complete step-by-step reasoning: A sequence of positive integers a_1, a_2, ..., a_n satisfies a_1 = 1, and for all k >= 1, a_{k+1} is the smallest integer greater than a_k such that the sum of any non-empty subset of {a_1, ..., a_{k+1}} is never equal to a product of any subset. Determine whether such an infinite sequence exists, prove your assertion, and derive the asymptotic growth rate of a_n.",
+      "Consider an impartial combinatorial game played on a directed acyclic graph where two players alternate moving a token along edges. A player unable to move loses. Analyze the Sprague-Grundy theorem application, compute the nim-values (g-values) for each node, and prove the necessary and sufficient winning conditions.",
+      "Prove that in any group of 6 people, there are either at least 3 mutual friends or at least 3 mutual strangers (Ramsey's Theorem R(3,3)=6). Then extend your step-by-step combinatorial proof to find the lower and upper bounds for R(4,4) using the probabilistic method."
+    ],
+    "prefill_16k": [
+      "\n\n[Architectural Verification Questions based on the document above]:\n1. Explain how the consensus engine guarantees safety during network partitions when split-brain fencing is triggered.\n2. Analyze how the leveled compaction strategy balances write amplification versus read amplification in the storage engine.\n3. Detail the zero-copy RDMA queue-pair lifecycle and congestion notification mechanisms.\nProvide a thorough, precise architectural analysis citing the sections above."
+    ]
+  },
+  "words": {
+    "general": [
+      "a",
+      "the",
+      "and",
+      "of",
+      "to",
+      "in",
+      "is",
+      "it",
+      "that",
+      "for",
+      "with",
+      "as",
+      "on",
+      "by",
+      "from",
+      "this",
+      "be",
+      "are",
+      "or",
+      "not",
+      "we",
+      "you",
+      "they",
+      "can",
+      "will",
+      "if",
+      "all",
+      "one",
+      "time",
+      "world",
+      "life",
+      "work",
+      "data",
+      "model",
+      "token",
+      "text",
+      "idea",
+      "mind",
+      "story",
+      "light",
+      "space",
+      "future",
+      "human",
+      "system",
+      "simple",
+      "clear",
+      "reason",
+      "change",
+      "value",
+      "truth"
+    ],
+    "code": [
+      "class",
+      "def",
+      "self",
+      "return",
+      "import",
+      "async",
+      "await",
+      "try",
+      "except",
+      "int",
+      "str",
+      "float",
+      "bool",
+      "dict",
+      "list",
+      "Optional",
+      "Union",
+      "Tuple",
+      "None",
+      "True",
+      "False",
+      "raise",
+      "pass",
+      "yield",
+      "for",
+      "in",
+      "while",
+      "if",
+      "elif",
+      "else",
+      "with",
+      "as",
+      "assert",
+      "lambda"
+    ],
+    "structured": [
+      "id",
+      "key",
+      "value",
+      "type",
+      "name",
+      "status",
+      "count",
+      "items",
+      "data",
+      "metadata",
+      "config",
+      "timestamp",
+      "metrics",
+      "enabled",
+      "total",
+      "score",
+      "index",
+      "record",
+      "payload",
+      "result",
+      "code",
+      "message",
+      "level",
+      "tag",
+      "user",
+      "group",
+      "role",
+      "scope",
+      "target",
+      "schema"
+    ],
+    "prose": [
+      "history",
+      "philosophy",
+      "thought",
+      "knowledge",
+      "society",
+      "culture",
+      "nature",
+      "humanity",
+      "universe",
+      "concept",
+      "theory",
+      "meaning",
+      "reality",
+      "mind",
+      "language",
+      "discourse",
+      "paradigm",
+      "reason",
+      "virtue",
+      "truth",
+      "dialectic",
+      "context",
+      "episteme",
+      "aesthetic"
+    ],
+    "reasoning": [
+      "assume",
+      "suppose",
+      "lemma",
+      "theorem",
+      "proof",
+      "deduction",
+      "implies",
+      "therefore",
+      "contradiction",
+      "invariant",
+      "sequence",
+      "subset",
+      "partition",
+      "induction",
+      "basis",
+      "hypothesis",
+      "equation",
+      "inequality",
+      "optimal",
+      "equilibrium",
+      "strategy",
+      "bound"
+    ]
+  },
+  "sections": [
+    "Chapter 1: Distributed Vector Consensus and Raft State Machine Invariants\nIn a distributed replicated state machine architecture, consensus safety is maintained through strict term monotonicity and election restrictions. Each replica maintains a persistent log where log entries consist of an integer index, the election term in which the entry was proposed, and the state machine transition command. A leader is elected only when it receives affirmative votes from a strict majority quorum of servers. A candidate's log must be at least as up-to-date as any other server in the quorum, defined by lexicographical comparison of the last log term followed by the last log index. If a network partition occurs, the partitioned minority cannot elect a leader or commit entries, guaranteeing linearizability. Upon partition healing, heartbeat intervals and append entry RPCs enforce the leader's log authority, overwriting uncommitted conflicting entries.",
+    "Chapter 2: Log-Structured Merge Tree (LSM) Engine and Leveled Compaction Dynamics\nHigh-throughput write workloads utilize Log-Structured Merge (LSM) trees that transform random writes into sequential disk operations. Incoming writes are initially recorded into an append-only write-ahead log (WAL) and buffered in an active in-memory MemTable implemented as a concurrent SkipList. When the MemTable reaches its capacity threshold, it becomes immutable and is flushed to persistent storage as a Level 0 (L0) Sorted String Table (SSTable). Because L0 SSTables contain overlapping key ranges, read operations may inspect multiple files, leading to read amplification. To bound read latency and reclaim space from tombstone markers and superseded versions, background compaction merges files across hierarchical levels (L1 through LN). Leveled compaction enforces strictly non-overlapping key ranges within each level above L0, maintaining exponential size multipliers between adjacent tiers.",
+    "Chapter 3: Zero-Copy RDMA Transport Fabric and Kernel-Bypass Memory Subsystems\nModern hyper-scale data planes bypass the traditional operating system TCP/IP stack using Remote Direct Memory Access (RDMA) over Converged Ethernet (RoCE v2). Network interface cards (NICs) interact directly with registered user-space memory buffers, completely eliminating kernel context switches and intermediate CPU buffer copies. Connection state is maintained via Reliable Connected (RC) queue pairs (QPs). Priority Flow Control (PFC) provides hop-by-hop link-level flow control to prevent packet drop in loss-intolerant fabrics, while Explicit Congestion Notification (ECN) coupled with Data Center Quantized Congestion Notification (DCQCN) throttles transmission rates at the source NIC prior to switch buffer overflow, achieving microsecond-tier tail latencies at multi-hundred-gigabit line rates.",
+    "Chapter 4: Byzantine Fault Detection, Split-Brain Fencing, and Dynamic Reconfiguration\nEnterprise resilience demands robust fault isolation against asymmetric network partitions, clock drift, and Byzantine corruptions. Split-brain scenarios are mitigated via epoch-based fencing tokens issued by distributed lease coordinators. Storage targets reject any I/O request bearing an epoch token lower than the current cluster generation. Membership changes undergo joint consensus transitions wherein configuration changes require dual quorums (both the prior configuration C_old and the proposed configuration C_new) before committing, ensuring seamless zero-downtime node addition, decommissioning, and storage tier expansion."
+  ],
+  "lengths": {
+    "general": {
+      "short": [
+        0,
+        0,
+        0
+      ],
+      "1024": [
+        954,
+        954,
+        954
+      ],
+      "32768": [
+        32186,
+        32186,
+        32186
+      ],
+      "65536": [
+        64954,
+        64954,
+        64954
+      ],
+      "100800": [
+        100730,
+        100730,
+        100730
+      ],
+      "131072": [
+        130490,
+        130490,
+        130490
+      ],
+      "262144": [
+        261562,
+        261562,
+        261562
+      ],
+      "524288": [
+        523706,
+        523706,
+        523706
+      ],
+      "1048576": [
+        1047994,
+        1047994,
+        1047994
+      ]
+    },
+    "code": {
+      "short": [
+        0,
+        0,
+        0
+      ],
+      "1024": [
+        900,
+        907,
+        917
+      ],
+      "32768": [
+        32139,
+        32149,
+        32126
+      ],
+      "65536": [
+        64917,
+        64894,
+        64900
+      ],
+      "100800": [
+        100670,
+        100676,
+        100683
+      ],
+      "131072": [
+        130436,
+        130443,
+        130453
+      ],
+      "262144": [
+        261515,
+        261525,
+        261502
+      ],
+      "524288": [
+        523669,
+        523646,
+        523652
+      ],
+      "1048576": [
+        1047934,
+        1047940,
+        1047947
+      ]
+    },
+    "structured": {
+      "short": [
+        0,
+        0,
+        0
+      ],
+      "1024": [
+        886,
+        883,
+        867
+      ],
+      "32768": [
+        32115,
+        32099,
+        32118
+      ],
+      "65536": [
+        64867,
+        64886,
+        64883
+      ],
+      "100800": [
+        100662,
+        100659,
+        100643
+      ],
+      "131072": [
+        130419,
+        130403,
+        130422
+      ],
+      "262144": [
+        261475,
+        261494,
+        261491
+      ],
+      "524288": [
+        523638,
+        523635,
+        523619
+      ],
+      "1048576": [
+        1047923,
+        1047907,
+        1047926
+      ]
+    },
+    "prose": {
+      "short": [
+        0,
+        0,
+        0
+      ],
+      "1024": [
+        793,
+        821,
+        811
+      ],
+      "32768": [
+        28558,
+        28653,
+        28665
+      ],
+      "65536": [
+        57822,
+        57664,
+        57781
+      ],
+      "100800": [
+        89471,
+        89353,
+        89498
+      ],
+      "131072": [
+        115805,
+        115939,
+        116173
+      ],
+      "262144": [
+        232235,
+        232304,
+        232542
+      ],
+      "524288": [
+        465760,
+        465690,
+        465344
+      ],
+      "1048576": [
+        931269,
+        931365,
+        931839
+      ]
+    },
+    "prefill_16k": {
+      "short": [
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "1024": [
+        [
+          4,
+          189
+        ],
+        [
+          4,
+          189
+        ],
+        [
+          4,
+          189
+        ]
+      ],
+      "32768": [
+        [
+          179,
+          129
+        ],
+        [
+          179,
+          129
+        ],
+        [
+          179,
+          129
+        ]
+      ],
+      "65536": [
+        [
+          363,
+          7
+        ],
+        [
+          363,
+          7
+        ],
+        [
+          363,
+          7
+        ]
+      ],
+      "100800": [
+        [
+          562,
+          51
+        ],
+        [
+          562,
+          51
+        ],
+        [
+          562,
+          51
+        ]
+      ],
+      "131072": [
+        [
+          728,
+          8
+        ],
+        [
+          728,
+          8
+        ],
+        [
+          728,
+          8
+        ]
+      ],
+      "262144": [
+        [
+          1457,
+          33
+        ],
+        [
+          1457,
+          33
+        ],
+        [
+          1457,
+          33
+        ]
+      ],
+      "524288": [
+        [
+          2915,
+          69
+        ],
+        [
+          2915,
+          69
+        ],
+        [
+          2915,
+          69
+        ]
+      ],
+      "1048576": [
+        [
+          5821,
+          210
+        ],
+        [
+          5821,
+          210
+        ],
+        [
+          5821,
+          210
+        ]
+      ]
+    },
+    "reasoning": {
+      "short": [
+        0,
+        0,
+        0
+      ],
+      "1024": [
+        894,
+        886,
+        843
+      ],
+      "32768": [
+        32118,
+        32075,
+        32126
+      ],
+      "65536": [
+        64843,
+        64894,
+        64886
+      ],
+      "100800": [
+        100670,
+        100662,
+        100619
+      ],
+      "131072": [
+        130422,
+        130379,
+        130430
+      ],
+      "262144": [
+        261451,
+        261502,
+        261494
+      ],
+      "524288": [
+        523646,
+        523638,
+        523595
+      ],
+      "1048576": [
+        1047926,
+        1047883,
+        1047934
+      ]
+    }
+  }
+}
