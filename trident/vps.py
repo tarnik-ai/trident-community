@@ -637,8 +637,12 @@ def _summary(parser, data, response, wizard=False, session=None):
         meta.setdefault('prefill', str(chunk))
     print(tr('测试配置') + ':')
     print(f"  {tr('模型')} · {data['model']}")
-    for field in ('engine', 'gpu', 'quant'):
+    missing = tr('精简模式已跳过' if data.get('minimal_telemetry') else '未知')
+    for field in ('engine', 'engine_version', 'gpu', 'quant'):
         value = detected.get(field)
+        if field == 'engine_version':
+            print(f"  {tr(_LABELS[field])} · {value or missing}")
+            continue
         if field == 'gpu' and detected.get('gpu_source') not in ('process', 'api'):
             if value:
                 print(f"  {tr('本机设备（不代表模型使用）')}: {value}")
@@ -646,12 +650,14 @@ def _summary(parser, data, response, wizard=False, session=None):
         manual = data['metadata'][field]
         if not manual and value:
             data['metadata'][field] = value
-        shown = data['metadata'][field] or tr('未知')
+        shown = data['metadata'][field] or missing
         print(f"  {tr(_LABELS[field])} · {shown}" + (f" ({tr('手工覆盖')})" if manual else ''))
     for field, label in _LABELS.items():
-        if field in detected and field not in ('engine', 'gpu', 'quant', 'prefill', 'prefix_cache_slots'):
+        if field in detected and field not in ('engine', 'engine_version', 'gpu', 'quant', 'prefill', 'prefix_cache_slots'):
             print(f"  {tr(label)} · {detected[field]}")
     if wizard:
+        if detected.get('context'):
+            print(f"  {tr('上下文上限')} · {_size(detected['context'])}")
         _options(parser, data, detected, session)
     else:
         limit = detected.get('context')
@@ -733,16 +739,19 @@ def _public_exam(session, data, before, wizard):
 
 
 def main():
-    select_language(interactive='--describe' not in sys.argv)
-    parser = Parser(description=f'Tarnik AI {__version__} · ' + tr('在终端直接运行进入测试向导。自动化测试可用 TRIDENT_API_KEY。'),
+    title = f'Tarnik AI Benchmark · CLI {CLIENT_REVISION}'
+    if not any(arg in ('--describe', '--version', '-h', '--help') for arg in sys.argv[1:]):
+        print(title, flush=True)
+    select_language(interactive=True)
+    parser = Parser(description=title + ' · ' + tr('在终端直接运行进入测试向导。自动化测试可用 TRIDENT_API_KEY。'),
                     formatter_class=HelpFormatter)
-    parser.add_argument('--version', action='version', version=f'Tarnik AI {CLIENT_REVISION}')
+    parser.add_argument('--version', action='version', version=title)
     target = parser.add_mutually_exclusive_group()
     target.add_argument('--station', help=tr('授权评分站地址，逐题提交作答与配置'))
     target.add_argument('--platform', help=tr('公开评分与投稿地址') + ' (' + website.DEFAULT + ')')
     parser.add_argument('--describe', action='store_true', help='用 JSON 显示命令行参数说明')
     parser.add_argument('--minimal-telemetry', action='store_true', default=argparse.SUPPRESS,
-                        help='进一步保护隐私 · 仅探测模型 ID，跳过扩展遥测与硬件采样')
+                        help='仅从模型列表读取模型 ID 和上下文上限，跳过扩展探测和硬件采样')
     parser.add_argument('--wizard', action='store_true', help='交互式测试向导')
     parser.add_argument('--endpoint', help='本机或 HTTPS 模型服务')
     parser.add_argument('--model', help='被测模型 ID，单模型服务可省略')
@@ -799,7 +808,6 @@ def main():
         os.environ[PLATFORM_URL_ENV] = session.origin
     if wizard and not sys.stdin.isatty():
         parser.error('向导需要交互终端。')
-    print(f'Tarnik AI {CLIENT_REVISION}', flush=True)
     os.umask(0o077)
     data['metadata'] = {key: data.pop(key) for key in ('engine', 'gpu', 'quant')}
     chunk = data.pop('chunk')
@@ -811,12 +819,14 @@ def main():
     env_key = os.environ.pop('TRIDENT_API_KEY', '')
     data['api_key'] = '' if wizard else env_key
     allowed = data.pop('allow_online')
-    if not data.get('minimal_telemetry'):
-        print(tr('正在检测模型、引擎和硬件（最多 4 次短请求）…'))
     stage = 'Model detection'
     try:
+        if wizard and not data.get('minimal_telemetry'):
+            data['minimal_telemetry'] = _confirm('进一步保护隐私，缩小探测范围？Y 跳过服务发现、硬件采样和试探性生成，N 完整探测')
         if data.get('minimal_telemetry'):
             data.update(no_gpu=True, engine_args='')
+        else:
+            print(tr('正在检测模型、引擎和硬件（最多 4 次短请求）…'))
         if data['endpoint'] is None:
             data['endpoint'] = 'http://127.0.0.1:8080/v1'
             if wizard:
@@ -877,11 +887,14 @@ def main():
             response = _discover_model(parser, data)
             if data['mode'] != 'smoke':
                 before = _summary(parser, data, response, session=session)
+        elif not wizard and data['mode'] == 'ability':
+            # No model list was requested. --context applies only to speed tests.
+            data['context'] = None
         if ability:
             data.setdefault('message_policy', 'compatible')
             if client.RUNNER_URL and data['message_policy'] == 'messages' and not (client.station() if wizard else status).get('messages'):
                 parser.error(tr('未检测到可用的答题接口。') + ' · /messages')
-        if data['context'] is None or (data['mode'] == 'ability' and data.get('minimal_telemetry')):
+        if data['context'] is None:
             data['context'] = 2048
         if data['slots'] is None:
             data['slots'] = 4

@@ -4,6 +4,8 @@
 
 用一个 Python 文件测试你自己的模型。可以在本机测速度，也可以让评分站逐题评测能力，或一次完成两项。客户端使用 Python 3.11+ 标准库，无需安装依赖、后台服务或自动更新。
 
+**开发版 `0.6.1-r10-dev`** 可在 `dev` 源码目录运行 `python3 -B build.py` 构建。用 `python3 -I dist/trident.py --version` 核对客户端版本。向导先显示 `Tarnik AI Benchmark · CLI 0.6.1-r10-dev`，模型引擎版本另列在测试配置中。下方下载链接仍指向正式版 r9，两版校验和不同，续测请使用原客户端。
+
 ## 三步开始
 
 1. 从上面的 **0.6.1-r9** 发布页下载 `trident.py` 和 `SHA256SUMS`，放在同一个目录。
@@ -39,7 +41,7 @@ python3 -I trident.py --endpoint http://127.0.0.1:8080/v1 --mode speed --task ge
 
 ## 数据、发布和续测
 
-- **完整遥测默认开启**。向导可能发出最多四次可计费的短探测。`--minimal-telemetry` 跳过扩展探测、试探性生成和硬件采样。实际评测仍会请求模型。独立测速默认写入 `trident-runs/`，可用 `--out` 更改目录。
+- **完整遥测默认开启**。当前开发版在选择语言后、探测前单独询问是否缩小范围。回车或 N 完整探测，Y 精简探测。网页复选框只影响网页测试。完整向导可能发出最多四次可计费的短探测。`--minimal-telemetry` 跳过扩展探测、试探性生成和硬件采样。实际评测仍会请求模型。独立测速默认写入 `trident-runs/`，可用 `--out` 更改目录。
 - 模型密钥只发给所选模型。向导会查询可用试卷。能力评测需要向评分站发送配置、逐题作答、用量和计时，即使最后不公开成绩。`--platform` 指定兼容平台，`--station` 使用授权评分站。详见[数据清单](docs/privacy.md)。
 - **公开投稿提示中，回车或 Y 会发布成绩**。`V` 预览 JSON，`N` 跳过发布。无交互终端时不公开投稿。私站测速投稿需明确选择 `Y`。支持认领的站点会返回两条共享同一凭据的私密链接。七天内打开任一链接即可认领。对外分享请用网页的分享按钮。
 - 在原命令后加 `--resume ID`，保持客户端版本、评分站、模型、参数和输出目录一致。测速复用已完成的样本对。完整遥测可核验时，公开答题遇到 Ctrl+C 或断线会尝试向站点确认暂停。恢复需要有效断点和匹配的引擎版本。续测不计暂停时间。测速与答题的 ID 不同。**请勿分享任务目录或 `session.json`，其中有恢复凭据。**
@@ -63,6 +65,8 @@ python3 -I -c "from pathlib import Path; import sys; sys.exit(Path('dist/trident
 
 **Trident Community** is a single-file Python 3.11+ client for running local LLM speed tests and graded ability exams. It uses the standard library. Bring a running model endpoint. No background service or automatic updater is installed.
 
+**Development build `0.6.1-r10-dev`** is available from source on `dev`. Run `python3 -B build.py` and check `python3 -I dist/trident.py --version`. The wizard shows the client version before language selection and the inference engine version in the test configuration. The download below is still release r9. The checksums differ. Resume a checkpoint with its original client.
+
 ### Quick start
 
 1. Download `trident.py` and `SHA256SUMS` from [release 0.6.1-r9](https://github.com/tarnik-ai/trident-community/releases/tag/client-v0.6.1-r9).
@@ -81,7 +85,7 @@ Three fixed lines show time, overall and section progress above the request log.
 
 ### Privacy and recovery
 
-Full telemetry is on by default. The wizard may send up to four billable probes. `--minimal-telemetry` skips extended probes and hardware sampling. Standalone speed tests save files under `trident-runs/` or `--out`. The wizard checks paper availability. Model keys go only to the selected model service. Exams send settings, answers, usage and timings to the grader even if you decline publication. Use `--platform` for a compatible platform or `--station` for an authorized station.
+Full telemetry is on by default. In the development build the CLI asks after language selection, before discovery. Press Enter or N for full detection, Y for minimal. The browser checkbox affects browser tests only. Full detection may send up to four billable probes. `--minimal-telemetry` skips extended probes and hardware sampling. Standalone speed tests save files under `trident-runs/` or `--out`. The wizard checks paper availability. Model keys go only to the selected model service. Exams send settings, answers, usage and timings to the grader even if you decline publication. Use `--platform` for a compatible platform or `--station` for an authorized station.
 
 **Enter or Y publishes at the public upload prompt.** Use `V` to preview JSON and `N` to skip publication. Unattended runs do not publish public results. Private speed uploads require `Y`. The two private links returned after a new public submission share one claim credential. Open either within seven days to claim the result. Share via the website instead.
 

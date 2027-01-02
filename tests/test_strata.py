@@ -54,7 +54,7 @@ class StrataTest(unittest.TestCase):
         self.assertNotIn('gpu', probe.probe(dict(self.config, no_gpu=True)))
 
     def test_scope(self):
-        self.assertEqual(probe.probe(dict(self.config, minimal_telemetry=True)), {'model': 'glimmer'})
+        self.assertEqual(probe.probe(dict(self.config, minimal_telemetry=True)), {'model': 'glimmer', 'context': 131072})
         self.assertEqual(self.get.call_count, 1)
         remote = probe.probe(dict(self.config, endpoint='https://example.invalid:47831/v1'))
         self.assertEqual(remote['engine'], 'Strata')

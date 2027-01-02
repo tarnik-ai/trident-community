@@ -841,6 +841,12 @@ def collect_weights(url, key, model, metadata):
         metadata.update({k: data[k] for k in WEIGHT_FIELDS if k in data})
 
 
+def _model_sources(root, owner):
+    for source in (root, *(_dict(root.get(key)) for key in ("meta", "metadata", "limits", "default_generation_settings", "modalities"))):
+        if not (_model_ids(source) - {owner}):
+            yield source
+
+
 def _api(url, api_key, requested, warnings=None, response=None, *, minimal=False):
     endpoint = urlunsplit(url._replace(path=url.path + "/models"))
     if response is None:
@@ -859,7 +865,14 @@ def _api(url, api_key, requested, warnings=None, response=None, *, minimal=False
     selected = matches[0] if len(matches) == 1 and _model_ids(matches[0]) == {target} else {}
     if minimal:
         safe = _model_id(target)
-        return {"model": safe} if safe and not (api_key and api_key in safe) else {}
+        if not safe or api_key and api_key in safe:
+            return {}
+        data = {"model": safe}
+        for source in _model_sources(selected, target):
+            _minimum(data, "context", *(source.get(key) for key in _CONTEXT_KEYS))
+        if data.get("context", 0) > 10_000_000:
+            del data["context"]
+        return data
     props = _http_json(urlunsplit(url._replace(path=url.path[:-3] + "/props")), api_key)
     prop_model = next((_text(props[key]) for key in ("model_id", "model_alias", "model")
                        if _text(props.get(key))), "")
@@ -883,9 +896,7 @@ def _api(url, api_key, requested, warnings=None, response=None, *, minimal=False
     if model := _model_id(target or prop_model):
         data["model"] = model
     for root, owner in ((selected, target), (props, instance)):
-        for source in (root, *(_dict(root.get(key)) for key in ("meta", "metadata", "limits", "default_generation_settings", "modalities"))):
-            if _model_ids(source) - {owner}:
-                continue
+        for source in _model_sources(root, owner):
             _minimum(data, "context", *(source.get(key) for key in _CONTEXT_KEYS))
             if selected or prop_model:
                 data.update(_weights(source))

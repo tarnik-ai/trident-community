@@ -1,7 +1,7 @@
 # Trident Community
 
 - Ask the owner to confirm the device, endpoint, run scope, duration, possible fees, telemetry and destination.
-- Verify the client SHA-256 against a trusted release or an independent build of the exact source commit. For 0.6.1-r9 use the client-v0.6.1-r9 tag. Python 3.11+.
+- Verify the client SHA-256 against a trusted release or an independent build of the exact source commit. For 0.6.1-r9 use the client-v0.6.1-r9 tag. Build 0.6.1-r10-dev from its exact dev commit with python3 -B build.py. Check the client revision with python3 -I dist/trident.py --version. Python 3.11+.
 - Use python3 -I trident.py --describe --lang en to read the option schema. Use py -3 on Windows.
 - Example local speed run after authorization
   python3 -I trident.py --endpoint http://127.0.0.1:8080/v1 --mode speed --task general --rounds 1 --context 2048
@@ -13,7 +13,7 @@
 - Public ability and full runs use https://ai.tarnik.au by default or the specified --platform. No station code is needed. Settings, answers and usage go to the grader. Publishing is optional.
 - Automatic paper setup checks Responses, Chat and then Messages using ping before the exam. A paper stays on its selected protocol. Minimal telemetry defaults to Chat. Use --message-policy to select explicitly.
 - Each model request in a public exam has its own progress line. Questions can take multiple requests. The question counter restarts each round and uses the selected section's total.
-- Full telemetry is the default. A model may report custom as its quantization label. Preserve it without guessing a bit width. --minimal-telemetry skips optional probes and sampling. See docs/privacy.md.
+- Full telemetry is the default. A model may report custom as its quantization label. Preserve it without guessing a bit width. The development wizard asks before discovery, independently of the browser. --minimal-telemetry skips this prompt, optional probes and sampling. It reuses the selected model’s context limit if the model list already provides it. See docs/privacy.md.
 - Remote speed tests require HTTPS and explicit permission for --allow-online. Never retry a costly test blindly.
 - Leave files local unless asked to submit. At the public upload prompt, Enter or Y publishes results. Use N to skip publication or V to preview. Skipping publication does not undo grading requests. An authorized --station receives final answers and usage. Smoke checks can include tool calls. Use the original settings and output directory with --resume ID for speed checkpoints and confirmed public exam pauses. Exam recovery requires full telemetry, the same station and matching model, engine and version. A pause contacts the grader. Keep both speed and exam job directories private. Their session.json files may contain a session cookie, resume credentials and speed receipts.
 - New public submissions may print two private links with a shared, single-use #claim fragment. The owner has seven days to claim the result. Keep these links out of logs, screenshots and issue reports. Share only the clean URL from the website.

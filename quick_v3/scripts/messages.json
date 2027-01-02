@@ -843,11 +843,23 @@
     "{} API が失敗しました",
     "{} API 실패"
   ],
-  "进一步保护隐私 · 仅探测模型 ID，跳过扩展遥测与硬件采样": [
-    "進一步保護隱私 · 僅探測模型 ID，跳過擴充套件遙測與硬體取樣",
-    "Extra privacy · Detect only model IDs, skip extended telemetry and hardware sampling",
-    "プライバシー保護 · モデル ID のみ検出し、追加情報とハードウェア計測を省略",
-    "추가 개인정보 보호 · 모델 ID만 확인하고 추가 정보와 하드웨어 측정 생략"
+  "仅从模型列表读取模型 ID 和上下文上限，跳过扩展探测和硬件采样": [
+    "僅從模型清單讀取模型 ID 和上下文上限，略過擴充探測與硬體取樣",
+    "Read model IDs and context limits from the model list. Skip extended probes and hardware sampling",
+    "モデル一覧から ID とコンテキスト上限を読み取り、追加の検出とハードウェア計測を省略",
+    "모델 목록에서 ID와 컨텍스트 한도를 읽고 추가 탐색 및 하드웨어 측정 건너뛰기"
+  ],
+  "进一步保护隐私，缩小探测范围？Y 跳过服务发现、硬件采样和试探性生成，N 完整探测": [
+    "進一步保護隱私，縮小探測範圍？Y 略過服務探索、硬體取樣與試探性生成，N 完整探測",
+    "Limit probing for extra privacy? Y skips service discovery, hardware sampling and trial generations. N runs full detection.",
+    "プライバシー保護のため検出範囲を限定しますか？ Y でサービス検索、ハードウェア計測、試験生成を省略、N で通常の検出",
+    "개인정보 보호를 위해 탐색 범위를 줄일까요? Y는 서비스 검색, 하드웨어 측정, 시험 생성을 건너뛰고 N은 전체 탐색을 실행합니다."
+  ],
+  "精简模式已跳过": [
+    "精簡模式已略過",
+    "Skipped in minimal mode",
+    "簡易モードのため省略",
+    "간소 모드에서 건너뜀"
   ],
   "标签": [
     "標籤",

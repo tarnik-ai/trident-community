@@ -1,11 +1,11 @@
 # 运行前的数据清单
 
-本文对应本仓库的 Python 客户端。**默认完整探测，独立测速默认本地保存。** 下载不会触发评测。运行 `--help`、`--describe` 或 `--install` 不会探测模型。要缩小范围，使用 `--minimal-telemetry`。
+本文对应本仓库的 Python 客户端。**默认完整探测，独立测速默认本地保存。** 下载不会触发评测。运行 `--help`、`--describe` 或 `--install` 不会探测模型。开发版 `0.6.1-r10-dev` 的 CLI 在语言选择后、查找服务前询问是否缩小探测范围。回车或 N 使用完整探测，Y 使用精简模式。网页复选框只影响网页测试。`--minimal-telemetry` 直接启用精简模式，不再询问。非交互运行不会新增提示。
 
 | 操作 | 收件方和数据 | 用户控制 |
 | --- | --- | --- |
 | 查找服务 | 完整交互向导未指定地址时，仅向本机回环候选端口发不带密钥的 `GET /v1/models`。候选来自常用端口和可用的 `ss` 监听信息，最多 64 个 | 用 `--endpoint` 指定地址，或开启精简模式跳过发现 |
-| 探测所选模型 | 模型服务收到下列请求及可选的模型密钥。完整向导可能触发最多 4 次计费的短生成 | 精简模式只查模型列表，指定模型的部分站点任务可省略这一步 |
+| 探测所选模型 | 模型服务收到下列请求及可选的模型密钥。完整向导可能触发最多 4 次计费的短生成 | 精简模式仅从已有列表读取所选模型的 ID 和上下文上限，指定模型的部分站点任务可省略这一步 |
 | 独立测速 | 模型服务收到测试文本和生成参数。本机保存配置、昵称、标签、备注、筛选后的遥测、各轮计数和计时，不保存模型回复原文 | 默认写入 `trident-runs/`。可用 `--out` 指定目录 |
 | 可选测速投稿 | 指定平台或评分站收到测速文档和署名。投稿可能公开显示 | 输入 `V` 预览。公开上传 `[Y/n]` 回车或 `Y` 发布，`N` 跳过。私站和带投稿密钥的上传仍需 `Y`。无交互终端不投稿 |
 | 公开能力评测 | 向导从 https://ai.tarnik.au 或指定的 `--platform` 读取可用试卷。选择能力或完整评测后，以匿名会话向 `/api/v3/browser-start` 逐题提交最终答案、可用的用量和计时。完整遥测还提交模型及设备配置，完整评测会领取测速凭证 | 本地保存评分回执。按 `N` 跳过发布，已经提交的作答仍由评分站处理。按回车或 `Y` 向 `/api/v3/browser-submit` 提交成绩。模型地址和模型密钥不发给评分站 |
@@ -56,6 +56,7 @@
 
 Tarnik Rust Host 的版本、完整构建提交和二进制摘要分开记录。长版本串需与 `/props` 构建标记一致，完整提交的前缀也须匹配。原始响应中的 `gpu_driver_version`、`kv_type`、`kv_resident_tokens` 和 `sampling_enabled` 分别保存为 `gpu_driver`、`kv`、`kv_resident` 和 `sampling`。视觉设备可用时，`vision` 会保留设备类型。公开评测上传字段见 [public.py](../trident/public.py)，使用 `V` 可在向导投稿前核对实际内容。
 
+- 精简模式只使用 `/v1/models` 中唯一匹配所选 ID 的模型条目。上下文上限缺失或无法确认时，自动窗口回退到 2048。已知上限很大时，可用 `--context` 缩小测速窗口。不为此追加请求。
 - `--no-gpu` 仅关闭本机显卡探测与运行采样，仍可接收模型接口报告的设备信息。精简模式同时跳过本机硬件、进程、扩展接口和日志读取。明确填写的模型、设备和标签等仍可进入记录。
 - 只有显式设置 `TRIDENT_SERVER_LOG` 时才在本机测速读取指定引擎日志的新内容以核对缓存计数，不上传日志。可用 `TRIDENT_NVIDIA_INDEX` 指定采样卡。
 - `--platform` 或 `TRIDENT_PLATFORM_URL` 指定可选测速投稿方，无投稿密钥的 HTTPS 站点在确认后访问 `GET /` 获取一次匿名会话，随后向同一站点的 `POST /api/v3/import` 发送预览中的 JSON，去掉私人备注、主机详情和原始显卡采样。不会读取浏览器 Cookie。评分站和使用 `TRIDENT_SUBMIT_KEY` 的专用投稿仍走 `POST /api/v3/submit`。评分站使用 `/api/v3/runner`，非交互授权码使用 `TRIDENT_STATION_CODE`。外部网络请使用 HTTPS。受信内网的 HTTP 评分站通信为明文。
@@ -65,6 +66,6 @@ Tarnik Rust Host 的版本、完整构建提交和二进制摘要分开记录。
 
 ## English summary
 
-Use `--endpoint` to bypass loopback discovery. Full telemetry may inspect the local model process, hardware and the listed status endpoints. The interactive wizard may send up to four billable probes with limits of 1 or 16 tokens. Use `--minimal-telemetry` before connecting to skip these checks. The benchmark itself still sends model requests and records timing and usage. No client geolocation lookup. Network peers can see your source address.
+Use `--endpoint` to bypass loopback discovery. Full telemetry may inspect the local model process, hardware and the listed status endpoints. The interactive wizard may send up to four billable probes with limits of 1 or 16 tokens. In `0.6.1-r10-dev` the CLI asks independently before discovery. The browser checkbox applies only to browser tests. Press Enter or N for full detection, Y for minimal, or pass `--minimal-telemetry` to skip the question and these checks. Minimal mode reuses the context limit of the unique matching model in an existing `/v1/models` response. The automatic window otherwise defaults to 2048. No extra requests are made. The benchmark itself still sends model requests and records timing and usage. No client geolocation lookup. Network peers can see your source address.
 
 Enter or Y at the public upload prompt publishes results. N skips publication. The grader has already received the answers. Private speed submissions require Y. Type `V` to inspect the JSON. The wizard checks paper availability. Public exams default to https://ai.tarnik.au and send settings, final answers and usage for grading. Unattended runs do not publish public results. Private station smoke checks may include tool calls. The client requests a forecast for the selected paper, section and output limit. A pause contacts the grader. Keep job directories and session.json private. They can contain session cookies, resume credentials, timing, a configuration digest and speed receipts. Use only a trusted station. HTTP on a private network is unencrypted. Model, account, submission and station credentials serve separate purposes.

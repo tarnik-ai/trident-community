@@ -604,7 +604,7 @@ class ClientTests(unittest.TestCase):
             http.telemetry['memory_type'] = 'vram'
             http.log.clear()
             minimal = vps.probe.probe(dict(endpoint=base+'/v1', model=alias, minimal_telemetry=True, no_gpu=True))
-            self.assertEqual(minimal, {'model': alias})
+            self.assertEqual(minimal, {'model': alias, 'context': 131072})
             self.assertEqual(http.log, [('/v1/models', None)])
             with (patch.object(vps.probe, '_is_local', return_value=True),
                   patch.object(vps.probe, '_host_hardware', return_value={}),
@@ -660,21 +660,25 @@ class ClientTests(unittest.TestCase):
                 argv = ['trident.py', '--wizard', '--lang', lang, '--platform', base, '--endpoint', url+'/v1',
                         '--no-gpu', '--out', str(self.root/lang)]
                 # Accept the web language, then select an exam and decline publication.
-                answers = iter(['', '3', '1', '', '', '', '8192', '1023', '8192', '2500', 'n', '', '', '', '', '', 'n'])
+                answers = iter(['', '', '3', '1', '', '', '', '8192', '1023', '8192', '2500', 'n', '', '', '', '', '', 'n'])
                 prompts = []
                 def answer(prompt):
                     prompts.append(prompt)
                     return next(answers)
                 with (patch.object(sys, 'argv', argv), patch.object(sys.stdin, 'isatty', return_value=True),
                       patch.dict(os.environ, TRIDENT_API_KEY=''), patch.object(vps, '_read_key', return_value=''),
-                      patch.object(os, 'umask'), patch('builtins.input', side_effect=answer), patch('builtins.print'),
+                      patch.object(os, 'umask'), patch('builtins.input', side_effect=answer), patch('sys.stdout', new_callable=StringIO) as out,
                       patch.object(vps.probe, '_local_command', return_value=[]),
                       patch.object(vps.probe, '_host_hardware', return_value={})):
                     vps.main()
+                title = f'Tarnik AI Benchmark · CLI {vps.CLIENT_REVISION}'
+                self.assertEqual(out.getvalue().splitlines()[:2], [title, vps.tr('请选择语言')])
+                self.assertEqual(out.getvalue().count(title), 1)
                 self.assertIn('1 简体中文', prompts[0])
-                self.assertIn('4096', prompts[7])
-                self.assertEqual(prompts[7], prompts[8])
+                self.assertIn('[y/N]', prompts[1])
+                self.assertIn('4096', prompts[8])
                 self.assertEqual(prompts[8], prompts[9])
+                self.assertEqual(prompts[9], prompts[10])
                 self.assertFalse(station.exam['auto_review'])
                 self.assertEqual(station.exam['thinking_budget'], 2500)
                 self.assertTrue(station.exam['task_progress'])
@@ -683,7 +687,7 @@ class ClientTests(unittest.TestCase):
                 model.requests.clear()
                 self.assertIn('[Y/n]', prompts[-1])
                 self.assertTrue(all(enter in prompt for prompt in prompts), prompts)
-                self.assertEqual(len(prompts), 17)
+                self.assertEqual(len(prompts), 18)
                 self.assertEqual(len(list((self.root/lang).glob('receipt-*.json'))), 1)
                 self.assertFalse(any(path.endswith('browser-submit') for path,_ in station.log))
 
@@ -698,32 +702,69 @@ class ClientTests(unittest.TestCase):
             self.assertEqual(vps._context(131072, 32768), 32768)
             self.assertIn('32K', ask.call_args.args[0])
 
+    def test_minimal_exam_uses_context_only_from_existing_model_list(self):
+        for args, expected in [([], 131072), (['--model', 'demo'], 2048)]:
+            site, base = self.simulate()
+            model, url = self.simulate()
+            model.models = [dict(id='demo', context_length=131072, gpu='hidden')]
+            out = self.cli('--endpoint', url+'/v1', '--platform', base, '--mode', 'ability', '--lang', 'en',
+                           '--minimal-telemetry', '--context', '32K', '--out', str(expected), *args)
+            self.assertNotIn(b'[y/N]', out)
+            plan = next(s['plan'] for s, _, _ in site.station if 'plan' in s)
+            self.assertEqual(plan['context'], expected)
+            self.assertNotIn('hidden', json.dumps(site.station))
+            self.assertEqual([p for p, _ in model.log if p != '/v1/chat/completions'], [] if args else ['/v1/models'])
+
+    def test_minimal_context_is_bound_to_one_selected_model(self):
+        selected = dict(id='demo', context_length=131072, max_model_len=65536, gpu='hidden', quant='Q4_0')
+        other = dict(id='other', context_length=2048)
+        for rows, limit in [([other, selected], 65536), ([selected, selected], None), ([other], None),
+                            ([dict(id='demo', meta=dict(context_length='128K'))], 131072),
+                            ([dict(id='demo', meta=other)], None), ([dict(id='demo', context=True)], None),
+                            ([dict(id='demo', context_length=-1)], None), ([dict(id='demo', context=10**8)], None)]:
+            with self.subTest(rows=rows), patch.object(vps.probe, '_http_json', side_effect=AssertionError):
+                result = vps.probe.probe(dict(endpoint='http://127.0.0.1:8080/v1', model='demo',
+                                              minimal_telemetry=True, model_response=dict(data=rows)))
+                self.assertEqual(result, dict(model='demo', context=limit) if limit else dict(model='demo'))
+
     def test_wizard_full_by_default_and_explicit_opt_out_before_probe(self):
         http, base = self.simulate()
-        for minimal in (False, True):
+        http.models = [dict(id='demo', context_length=131072, engine='Tarnik', engine_version='0.7.2')]
+        for explicit, choice in [(False, ''), (False, 'n'), (False, 'y'), (True, None)]:
+            minimal = explicit or choice == 'y'
+            privacy_prompts = []
             http.log.clear()
             argv = ['trident.py', '--wizard', '--lang', 'en', '--endpoint', base+'/v1',
                     '--model', 'demo', '--no-gpu', '--platform', base]
-            if minimal:
+            if explicit:
                 argv.append('--minimal-telemetry')
             def answer(prompt):
-                self.assertNotIn('Fetch model IDs only', prompt)
-                self.assertIn('Enter', prompt)
+                if 'privacy' in prompt.lower():
+                    self.assertFalse(http.log)
+                    self.assertFalse(explicit)
+                    privacy_prompts.append(prompt)
+                    return choice
                 return 'n' if '[Y/n]' in prompt else ''
             with (patch.object(sys, 'argv', argv), patch.object(sys.stdin, 'isatty', return_value=True),
                   patch.dict(os.environ, TRIDENT_API_KEY='', TRIDENT_SUBMIT_KEY='old-key',
                              TRIDENT_PLATFORM_URL='https://old.example'),
                   patch.object(vps, '_read_key', return_value=''), patch.object(os, 'umask'),
-                  patch('builtins.input', side_effect=answer), patch('builtins.print'),
+                  patch('builtins.input', side_effect=answer), patch('sys.stdout', new_callable=StringIO) as out,
                   patch.object(vps.probe, '_host_hardware', return_value={}),
                   patch.object(vps.probe, '_local_command', return_value=[]),
                   patch.object(vps.quick, 'speed', side_effect=AssertionError('start declined'))):
                 vps.main()
                 self.assertNotIn('TRIDENT_SUBMIT_KEY', os.environ)
+            self.assertEqual(len(privacy_prompts), 0 if explicit else 1)
+            self.assertIn('128K', out.getvalue())
             paths = [path for path, _ in http.log]
             if minimal:
                 self.assertEqual(paths, ['/v1/models', '/api/v3/status'])
+                for field in ('Engine', 'Engine version', 'GPU', 'Quantization'):
+                    self.assertIn(f'{field} · Skipped in minimal mode', out.getvalue())
+                self.assertNotIn('0.7.2', out.getvalue())
             else:
+                self.assertIn('0.7.2', out.getvalue())
                 self.assertTrue({'/props', '/v1/telemetry', '/v1/responses', '/v1/messages'} <= set(paths))
                 self.assertEqual(paths.count('/v1/chat/completions'), 2)
             self.assertNotIn('/api/v3/submit', paths)
