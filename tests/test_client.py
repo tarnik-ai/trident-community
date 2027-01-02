@@ -78,6 +78,8 @@ class Simulation(BaseHTTPRequestHandler):
                                    content=[dict(type='thinking', thinking='private'), dict(type='text', text='visible')],
                                    usage=dict(input_tokens=10, output_tokens=7, output_tokens_details=dict(reasoning_tokens=4))))
         if self.path == '/api/v3/browser-start':
+            if self.headers.get('X-Trident-View') != 'progress':
+                return self.send_error(400)
             exam = data['exam']
             self.server.station.append((exam, self.headers.get('Origin'), self.headers.get('Cookie')))
             if 'pause' in exam:

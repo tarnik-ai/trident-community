@@ -91,7 +91,7 @@ class Session:
             raw = json.dumps(data, allow_nan=False, ensure_ascii=False).encode()
             headers.update({'Origin': self.origin, 'Content-Type': 'application/json', 'Cookie': self.cookie})
         if route == 'browser-start':
-            headers['X-Trident-Progress'] = '2'
+            headers['X-Trident-View'] = 'progress'
         if route == 'browser-submit':
             headers['X-Trident-Claim'] = '1'
         request = urllib.request.Request(self.origin + '/api/v3/' + route, raw, headers)
